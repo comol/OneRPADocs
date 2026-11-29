@@ -300,7 +300,7 @@
 | `MCP_USE_SSE` | Использовать legacy SSE-транспорт вместо `streamable-http` | `false` |
 | `FASTMCP_STATELESS_HTTP` | Не хранить серверную HTTP-сессию для `streamable-http` | `true` |
 | `FASTMCP_JSON_RESPONSE` | Отвечать на POST обычным JSON вместо SSE-потока; используется вместе со stateless-режимом | `true` |
-| `MCP_TOOL_PROFILE` | Профиль публикуемых инструментов: `standard` (повседневная работа агента, без диагностики оператора и без инструментов жизненного цикла проекта, которые без `GRAPH_SCOPE_ENFORCED` не выполняются), `admin` (всё) или `read-only` (без инструментов изменения состояния). Неизвестное значение останавливает старт | `standard` |
+| `MCP_TOOL_PROFILE` | Профиль публикуемых инструментов: `standard` (повседневная работа агента, без диагностики оператора, без `reload_plugins` и без инструментов жизненного цикла проекта, которые без `GRAPH_SCOPE_ENFORCED` не выполняются), `admin` (всё) или `read-only` (без инструментов изменения состояния). Неизвестное значение останавливает старт | `standard` |
 | `MCP_NAMESPACE` | Namespace регистрации графовых проектов | `default` |
 | `GRAPH_SCOPE_ENFORCED` | Записан ли scope в графе: при `true` и закрытом миграционном окне `project_id` обязателен; при `false` отсутствующий id подставляется из единственного/legacy-проекта и ответ помечается `deprecated` | `false` |
 | `GRAPH_SCOPE_MIGRATION_WINDOW` | При scoped-графе разрешить временную подстановку единственного проекта. При `GRAPH_SCOPE_ENFORCED=false` legacy-вызовы обслуживаются независимо от окна и помечаются `deprecated` | `false` |

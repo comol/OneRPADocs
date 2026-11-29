@@ -147,7 +147,7 @@ Graph Metadata Search строит граф связей метаданных в
 | `list_graph_indexes` | Индексы базы с состоянием и наполнением. Наполнение (`coverage`) считается по выборке до 20 000 узлов метки (`data.coverage_sample`) и не дольше половины времени вызова; метка, до которой не дошла очередь, отвечает `coverage: null`. Если один подсчёт Neo4j обрывает по этому бюджету, список индексов всё равно возвращается, а недосчитанные метки остаются с `coverage: null` (с 28.10.2026; раньше такой подсчёт забирал все 30 с и клиент не получал список) |
 | `get_graph_capabilities` | Что сервис анализирует сам, а что делегирует |
 | `list_graph_capabilities` | Список опубликованных инструментов с версией, хешем и feature-gate |
-| `get_graph_tool_schema` | JSON Schema, аннотации и пример вызова инструмента |
+| `get_graph_tool_schema` | JSON Schema, аннотации и пример вызова инструмента. Для одного инструмента (`tool`) — ещё `details`: часть описания, которой нет в `tools/list`, — разделы `Returns:`, примеры, внутреннее устройство служебных инструментов. Описание с такой частью оканчивается строкой `More: get_graph_tool_schema(tool).` (образы от 29.11.2026) |
 | `list_plugins` | Загруженные плагины, их hooks, таблицы, порядок выполнения, ошибки и текущая plugin epoch |
 
 `get_graph_schema`, `get_graph_stats` и `list_graph_indexes` — диагностика оператора: профиль по умолчанию `standard` их не публикует, они есть в профилях `admin` и `read-only` (см. [Профили инструментов](#профили-инструментов)). Заглушки `metadata_report` больше нет ни в одном профиле.
@@ -177,7 +177,7 @@ Graph Metadata Search строит граф связей метаданных в
 | `refresh_graph_project` | Обновление проекта: `mode=incremental` (по умолчанию) применяет изменения по манифесту исходных единиц, `mode=full` пересобирает проект в staging-поколение с последующим promote |
 | `refresh_extension_layers` | Принудительно перечитать слои расширений установки: без `layers` — все слои каталога, с `layers` — только названные. Отвечает `accepted` сразу, проход идёт на сервере |
 | `delete_graph_project` | Удаление данных проекта и его регистрации |
-| `reload_plugins` | Атомарно перечитать каталог плагинов; требует уникальный `operation_id` |
+| `reload_plugins` | Атомарно перечитать каталог плагинов; требует уникальный `operation_id`. Только в профиле `admin` (с 29.11.2026) |
 
 **`refresh_graph_project`: что отказывает и до какой записи.** Оба режима отказывают типизированно и до первой записи, а не на середине прогона.
 
@@ -206,7 +206,7 @@ Graph Metadata Search строит граф связей метаданных в
 
 | Профиль | Поведение |
 |---------|-----------|
-| `standard` (по умолчанию) | 48 инструментов для повседневной работы агента. Не публикуются диагностика оператора `get_graph_schema`, `get_graph_stats`, `list_graph_indexes` и инструменты жизненного цикла проекта, которые без нужной настройки не могут выполниться: `register_graph_project` и `delete_graph_project` публикуются только при `GRAPH_SCOPE_ENFORCED=true`, `refresh_graph_project` — при `GRAPH_SCOPE_ENFORCED=true` или `SOURCE_UNIT_MANIFEST_ENABLED=true`. Скрытые инструменты и причину называет `unavailable_tools` в `list_graph_capabilities` |
+| `standard` (по умолчанию) | 47 инструментов для повседневной работы агента. Не публикуются диагностика оператора `get_graph_schema`, `get_graph_stats`, `list_graph_indexes`, перезагрузка плагинов `reload_plugins` (действие оператора; `list_plugins` остаётся) и инструменты жизненного цикла проекта, которые без нужной настройки не могут выполниться: `register_graph_project` и `delete_graph_project` публикуются только при `GRAPH_SCOPE_ENFORCED=true`, `refresh_graph_project` — при `GRAPH_SCOPE_ENFORCED=true` или `SOURCE_UNIT_MANIFEST_ENABLED=true`. Скрытые инструменты и причину называет `unavailable_tools` в `list_graph_capabilities` |
 | `admin` | Все 54 инструмента, включая диагностику оператора и `register_graph_project`, `refresh_graph_project`, `refresh_extension_layers`, `delete_graph_project`, `reload_plugins`, `unpack_ordinary_form`, `build_ordinary_form` без условий |
 | `read-only` | 47 инструментов: инструменты изменения состояния (`register_graph_project`, `refresh_graph_project`, `refresh_extension_layers`, `delete_graph_project`, `reload_plugins`) и пишущая на диск пара `unpack_ordinary_form` / `build_ordinary_form` не регистрируются — клиент их не видит |
 
