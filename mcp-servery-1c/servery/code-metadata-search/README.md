@@ -86,7 +86,7 @@ CodeMetadataSearchServer — комплексный MCP-сервер для гл
 | `plugin_state` | Состояние плагинов: файлы, хуки, таблицы, ошибки, эпоха, вклад в fingerprint поколения |
 | `plugin_reload` | Атомарно перечитать каталог плагинов без перезапуска сервера |
 
-У каждого инструмента есть аннотации MCP. Инструменты, которые ничего не меняют, — `readOnlyHint: true`. `reindex`, `register_external_result_link`, `unpack_ordinary_form`, `build_ordinary_form` и `plugin_reload` — `readOnlyHint: false`; из них `reindex` и оба инструмента обычных форм — `destructiveHint: true`, `register_external_result_link` — `idempotentHint: true`. Все инструменты — `openWorldHint: false`: ответ берётся из локального индекса и выгрузки. `initialize` сообщает `serverInfo.name` = `CodeMetadataSearchServer` и в `serverInfo.version` — версию сборки (короткую ревизию, из которой собран образ; ту же отдают `/live` и `stats`).
+У каждого инструмента есть аннотации MCP. Инструменты, которые ничего не меняют, — `readOnlyHint: true`. `reindex`, `register_external_result_link`, `unpack_ordinary_form`, `build_ordinary_form` и `plugin_reload` — `readOnlyHint: false`; из них `reindex` и оба инструмента обычных форм — `destructiveHint: true`, `register_external_result_link` — `idempotentHint: true`. Все инструменты — `openWorldHint: false`: ответ берётся из локального индекса и выгрузки. `initialize` сообщает `serverInfo.name` = `CodeMetadataSearchServer` и в `serverInfo.version` — версию сборки (короткую ревизию, из которой собран образ; ту же отдают `/live` и `stats`). С 29.11.2026 `initialize` отдаёт и `instructions`: ответную сторону бюджета, общую для инструментов с `max_chars` (поля `items_total`, `items_returned`, `truncated`, `next_cursor`; когда у элемента есть `item_id`, `location` и `evidence_path`, что добавляет `include_provenance=true`, когда в ответе есть `budget`). В описаниях инструментов этот абзац больше не повторяется — каждый по-прежнему сам называет свои параметры бюджета и умолчание 32768 или `RESPONSE_MAX_CHARS`. `tools/list` стал короче на 17% (52 862 → 43 694 байта).
 
 Неудачный вызов приходит клиенту как ошибка инструмента — `isError: true`, — а текст у него тот же JSON: `status: "error"`, `error`, `error_code`. Успешными ответами остаются типизированный `not_found`, `degraded` и вердикт `verify_xml` внутри `data` (например, `invalid`).
 
@@ -572,7 +572,7 @@ MCP-валидацией до выполнения инструмента с у�
 
 ### stats
 
-Состояние сервера одним вызовом. Параметров не принимает. Разделы ответа:
+Состояние сервера одним вызовом. Единственный параметр — `explain` (bool, по умолчанию `false`): с `explain=true` ответ дополнительно несёт `data.field_guide` — справочник всех полей ответа списком абзацев; остальное в ответе то же, что без него. Справочник раньше был описанием инструмента и занимал 5,8 КБ каждого `tools/list`; теперь в описании только сводка (с 29.11.2026). Разделы ответа:
 
 | Раздел | Что в нём |
 |--------|-----------|
