@@ -61,6 +61,20 @@ Graph Metadata Search по умолчанию обслуживает `streamable
 
 Если Bolt-порт Neo4j при старте Graph Metadata Search ещё не отвечает, сервер ждёт его до 600 с (одна строка `WARNING` на попытку), а не завершается и не перезапускается Docker'ом. Когда Neo4j возвращается после сбоя, сервер восстанавливается без перезапуска: `/healthz`, `get_object_dossier` и `trace_call_chain` снова отвечают. Отвеченные пробы `/health`, `/healthz`, `/ready`, `/readyz` в access-лог не пишутся. `initialize` сообщает имя `Graph Metadata Search` и ревизию сборки.
 
+## Шлюз LiteLLM (опционально)
+
+Шаблон `litellm/` в `MCP_Distr` публикует прокси только на `127.0.0.1` (порт по умолчанию `4011`, задаётся через `LITELLM_PORT`):
+
+| Эндпоинт | Назначение |
+|----------|------------|
+| `/polnyj/mcp` | Набор «Полный» — 7 серверов (Help, Graph, Code, SSL, Syntax, Templates, Checker) |
+| `/analiz/mcp` | Набор «Анализ» — 5 серверов (Help, Graph, Code, SSL, Templates) |
+| `/proverka/mcp` | Набор «Проверка кода» — 4 сервера (Code, Syntax, Checker, Help) |
+| `/mcp` | Поиск инструментов (4 инструмента для виртуального ключа с `mcp_tool_search_enabled`; главный ключ видит полный каталог) |
+| `/v1/mcp/server`, `/key/generate` | API управления LiteLLM (заголовок `Authorization: Bearer <LITELLM_MASTER_KEY>`) |
+
+Подключение клиентов (заголовок `x-litellm-api-key`), лимиты памяти и таблица расхода токенов: [Шлюз LiteLLM](../prodvinutoe-ispolzovanie/shlyuz-litellm.md).
+
 ## Полные URL для mcp.json
 
 ```json

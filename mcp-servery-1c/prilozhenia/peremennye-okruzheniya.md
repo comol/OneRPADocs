@@ -622,3 +622,17 @@
 - `SPPR_PROJECTS_FILE` — путь к JSON-снимку карточек проектов и технических проектов. По умолчанию `data/projects.json` в каталоге проекта.
 - `SPPR_MODEL_DB` — индекс модели проекта (SQLite). По умолчанию `data/model.sqlite3` в каталоге проекта.
 - `SPPR_MODEL_DIR` — корпус модели проекта (файлы Markdown). По умолчанию `data/model` в каталоге проекта.
+
+## Шлюз LiteLLM (опционально)
+
+Переменные шаблона `litellm/` в `MCP_Distr` (задаются в локальном `.env`, секреты в git не добавляются):
+
+- `POSTGRES_PASSWORD` — пароль базы данных PostgreSQL (обязательно).
+- `LITELLM_MASTER_KEY` — главный ключ администратора LiteLLM, начинается с `sk-` (обязательно).
+- `POSTGRES_USER` — пользователь PostgreSQL. По умолчанию `litellm`.
+- `POSTGRES_DB` — имя базы данных PostgreSQL. По умолчанию `litellm`.
+- `LITELLM_PORT` — локальный порт шлюза на `127.0.0.1`. По умолчанию `4011`.
+- `COMPOSE_PROJECT_NAME` — имя проекта Docker Compose. По умолчанию `mcp-1c-litellm`.
+- `MCP_URL_HELP`, `MCP_URL_GRAPH`, `MCP_URL_CODE`, `MCP_URL_SSL`, `MCP_URL_SYNTAX`, `MCP_URL_TEMPLATES`, `MCP_URL_CHECKER` — URL семи подключаемых MCP-серверов (обязательно; примеры на той же машине — `http://host.docker.internal:80xx/mcp`).
+
+Запуск, выпуск виртуального ключа с `mcp_tool_search_enabled` и лимиты памяти: [Шлюз LiteLLM](../prodvinutoe-ispolzovanie/shlyuz-litellm.md).

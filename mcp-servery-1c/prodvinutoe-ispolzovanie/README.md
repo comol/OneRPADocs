@@ -7,6 +7,7 @@
 - [Полный пример запуска](polnyj-primer-zapuska.md) — скрипт для всех серверов
 - [Кеширование БД](keshirovanie-bd.md) — персистентность данных
 - [Docker Compose](docker-compose.md) — оркестрация сервисов
+- [Шлюз LiteLLM](shlyuz-litellm.md) — единый MCP-шлюз, наборы и поиск инструментов
 - [GPU ускорение](gpu-uskorenie.md) — использование видеокарты
 
 ## Обзор
