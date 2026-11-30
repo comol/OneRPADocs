@@ -193,6 +193,7 @@
   * [Оркестраторы](rpa-platforma-onerpa/orkestratory.md)
   * [Логирование](rpa-platforma-onerpa/logirovanie.md)
 * [MCP серверы для 1С](mcp-servery-1c/README.md)
+  * [Вопросы и ответы](mcp-servery-1c/voprosy-i-otvety.md)
   * [Теги и ключи образов](mcp-servery-1c/kanaly-obrazov.md)
   * [Выпуски образов](mcp-servery-1c/vypuski.md)
   * [Требования](mcp-servery-1c/trebovaniya/README.md)
