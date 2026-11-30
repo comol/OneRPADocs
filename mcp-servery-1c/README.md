@@ -150,7 +150,7 @@ docker run -d -p 8002:8002 --name 1c_syntaxcheck_mcp -e LICENSE_KEY=YOUR_LICENSE
 
 ## Структура документации
 
-- [Вопросы и ответы](voprosy-i-otvety.md) — зачем Docker, зачем индексация и что работает до её окончания
+- [Вопросы и ответы](voprosy-i-otvety.md) — зачем Docker, зачем индексация, что работает до её окончания и сколько контекста занимают описания
 - [Требования](trebovaniya/) — Docker, Cursor, сетевые настройки
 - [Embedding модели](embedding-modeli/) — LM Studio (рекомендуется), CPU режим
 - [MCP серверы](servery/) — установка и настройка каждого сервера
