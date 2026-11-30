@@ -417,7 +417,7 @@ C:/Work/edt-workspace-zup/       <- EXTENSIONS_HOST_PATH -> /app/extensions:ro
 | `GRAPH_PLUGIN_STRICT_BUILD` | Останавливать построение нового поколения при ошибке derived-state hook вместо пропуска проблемной единицы | `false` |
 | `GRAPH_PLUGIN_HOOK_TIMEOUT_SECONDS` | Бюджет времени одного hook; `0` отключает контроль | `5.0` |
 
-Для контейнера обычно монтируют каталог хоста в `/app/plugins`. `list_plugins` доступен для диагностики во всех профилях, а изменяющий состояние `reload_plugins(operation_id)` не публикуется в профиле `read-only`. После перезагрузки call-scoped hooks действуют со следующего вызова, а derived-state hooks — со следующего построения индекса.
+Для контейнера обычно монтируют каталог хоста в `/app/plugins`. Проверить список плагинов через `list_plugins` можно в любом профиле. Для перезагрузки через `reload_plugins(operation_id)` нужен `MCP_TOOL_PROFILE=admin`. После перезагрузки call-scoped hooks действуют со следующего вызова, а derived-state hooks — со следующего построения индекса.
 
 Плагин — **один Python-файл** в каталоге плагинов. Объявлены восемь hooks: `on_startup`, `on_request`, `on_result`, `on_search_candidates` (в рамках вызова) и `on_source_unit`, `on_metadata_object`, `on_routine`, `on_embedding_document` (формируют граф, полнотекстовый и векторный маршруты) — плюс три таблицы: `ALIASES`, `TOOL_PRESETS` и `CYPHER_TEMPLATES` (дополнительные read-only Cypher-шаблоны для `run_graph_cypher_template`). Полный контракт лежит в образе: `/app/plugin_api.py`, `/app/plugins/AGENTS.md`, `/app/plugins/example.py`.
 
@@ -428,7 +428,7 @@ docker run --rm -v "E:/plugins/mcp_graph/10-facts.py:/tmp/my_plugin.py" `
 ```
 
 {% hint style="warning" %}
-Без `GRAPH_PLUGINS_ENABLED=true` каталог не читается вообще, а `reload_plugins` отвечает, что подсистема отключена.
+При `GRAPH_PLUGINS_ENABLED=false` сервер пропускает каталог плагинов. В профиле `admin` вызов `reload_plugins` сообщает, что плагины отключены.
 {% endhint %}
 
 Правка любого derived-state hook делает сохранённое состояние проекта устаревшим и вызывает пересборку; call-scoped hooks и таблицы обходятся перезагрузкой. Подробно: [Доработка MCP: система плагинов](../../sistema-pluginov/) и [справочник хуков Graph Metadata Search](../../sistema-pluginov/spravochnik-hukov.md#graph-metadata-search).

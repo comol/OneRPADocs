@@ -200,7 +200,7 @@ def on_search_candidates(candidates, query, tool):
 Хук проставляет свойство при сборке графа, шаблон его читает — вместе это даёт инструменту `run_graph_cypher_template` запрос в терминах вашей организации.
 
 {% hint style="warning" %}
-`on_metadata_object` — derived-state: значения `properties` должны быть примитивами или списками примитивов (Neo4j другого не хранит), а правка файла вызывает пересборку проекта. `ALIASES`, `CYPHER_TEMPLATES` и `on_search_candidates` — call-scoped, им достаточно `reload_plugins`.
+`on_metadata_object` — derived-state: значения `properties` должны быть примитивами или списками примитивов (Neo4j другого не хранит), а правка файла вызывает пересборку проекта. `ALIASES`, `CYPHER_TEMPLATES` и `on_search_candidates` — call-scoped, для них достаточно вызвать `reload_plugins(operation_id)` в профиле `admin`.
 {% endhint %}
 
 ## 1CCodeChecker: пресет ERP и очистка перед отправкой

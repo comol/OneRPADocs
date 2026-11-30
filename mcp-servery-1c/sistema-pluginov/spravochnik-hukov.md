@@ -201,7 +201,7 @@
 | Версии | `HOST_CONTRACT_VERSION = 1`, `HOOKS_VERSION = 1` |
 | Каталог | `plugins` относительно `/app` (`GRAPH_PLUGINS_DIRECTORY`) |
 | Включение | **`GRAPH_PLUGINS_ENABLED=true`** (по умолчанию) — при `false` каталог не читается |
-| Интроспекция | `list_plugins` (все профили), `reload_plugins(operation_id)` (не публикуется в профиле `read-only`) |
+| Интроспекция | `list_plugins` (все профили), `reload_plugins(operation_id)` (только при `MCP_TOOL_PROFILE=admin`) |
 | Dry-run | `python run.py plugin-dry-run <файл>` — без Neo4j, метаданных, поколения и лицензии |
 | Цена derived-state правки | Пересборка проекта: граф, полнотекстовый и векторный маршруты |
 
