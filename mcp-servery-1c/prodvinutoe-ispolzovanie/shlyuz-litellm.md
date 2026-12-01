@@ -244,7 +244,7 @@ mcp_servers:
 
 - `MCP_URL_CODE_UT` (пример: `http://host.docker.internal:8010/mcp`);
 - `MCP_URL_GRAPH_UT` (пример: `http://host.docker.internal:8016/mcp`);
-- `MCP_URL_CODE_ERP` (пример: `http://host.docker.internal:8020/mcp`);
+- `MCP_URL_CODE_ERP` (пример: `http://host.docker.internal:8040/mcp`; порт `8020` занят MCP QA, `8030` — QA в бандлах);
 - `MCP_URL_GRAPH_ERP` (пример: `http://host.docker.internal:8026/mcp`).
 
 Чтобы включить дополнительные базы:
