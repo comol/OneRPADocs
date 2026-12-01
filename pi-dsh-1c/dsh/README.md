@@ -22,6 +22,7 @@
 
 - [Установка и запуск](ustanovka-i-zapusk.md)
 - [Интерфейс и пресеты](interfejs-i-presety.md)
+- [Git в DSH](git-panel.md)
 - [Ассистент DSH](assistent.md)
 - [Проект, MCP и модели](proekt-mcp-modeli.md)
 - [Команды](komandy.md)
