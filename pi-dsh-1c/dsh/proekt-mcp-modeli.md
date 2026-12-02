@@ -43,7 +43,7 @@
 | Режимы | `VERIFICATION_DEPTH`, `ORCHESTRATION`, `ONEC_MODE_DEFAULT`, `YOLO_MODE`, `ONEC_EXECUTION_BACKEND` |
 | MCP | `ONEC_MCP_<ИМЯ>_URL`, `ONEC_MCP_<ИМЯ>=off` |
 
-`INFOBASE_ENVIRONMENT` — справочная метка, не запрет операций. `SUPPORT_GUARD=deny` защищает типовые объекты на поддержке и переносит изменение в расширение. Для этого в выгрузке нужен понятный `Ext/ParentConfigurations.bin`. Отсутствие файла не доказывает, что поддержки нет, и не доказывает, что она есть.
+`INFOBASE_ENVIRONMENT` (если поле пустое или `unknown`, берётся `INFOBASE_ROLE`) задаёт назначение базы: в сборке Windows `20261202-030153` и новее при значении `test` («Тестовая») Конфигуратор, `ibcmd` и загрузка через `onec_deploy` (`check`, `start`, `deploy`) идут без дополнительного подтверждения, а при любом другом назначении DSH спрашивает разовое разрешение (отдельного режима «только чтение» нет). `SUPPORT_GUARD=deny` защищает типовые объекты на поддержке и переносит изменение в расширение. Для этого в выгрузке нужен понятный `Ext/ParentConfigurations.bin`. Отсутствие файла не доказывает, что поддержки нет, и не доказывает, что она есть.
 
 `ONEC_EXECUTION_BACKEND`: `bundled-mcp`, `com`, `external-mcp` или `epf`. Пустое значение не выбирает backend само.
 
