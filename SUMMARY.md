@@ -296,4 +296,5 @@
     * [Проверка, откат и сдача](pi-dsh-1c/dsh/proverka-otkat-sdacha.md)
     * [Автономия](pi-dsh-1c/dsh/avtonomiya.md)
     * [Дополнительные возможности](pi-dsh-1c/dsh/dopolnitelnye-vozmozhnosti.md)
+    * [Вкладка правой панели из внешнего плагина](pi-dsh-1c/dsh/vkladka-pravoi-paneli.md)
     * [Ограничения](pi-dsh-1c/dsh/ogranicheniya.md)
