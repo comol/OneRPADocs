@@ -112,6 +112,8 @@ docker run --rm -v "E:/plugins/mcp_ssl/10-terms.py:/tmp/my_plugin.py" `
 
 ### Embedding модели (LM Studio / Ollama / OpenRouter)
 
+Образы `latest` и `arm64` содержат штатную локальную модель `intfloat/multilingual-e5-small`. При первом запуске с пустым кэшем сервер читает её из образа без обращения к Hugging Face. Для другой модели по-прежнему можно указать путь к файлам или имя репозитория в `LOCAL_EMBEDDING_MODEL`.
+
 | Переменная | Описание | Пример |
 |------------|----------|--------|
 | `EMBEDDING_API_BASE` | URL API сервера. Суффикс `/v1` добавляется автоматически | `http://host.docker.internal:1234/v1` |

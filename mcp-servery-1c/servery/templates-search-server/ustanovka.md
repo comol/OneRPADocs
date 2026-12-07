@@ -140,6 +140,8 @@ docker run --rm -v "E:/plugins/mcp_templates/10-aliasy.py:/tmp/my_plugin.py" `
 
 ## Первый запуск
 
+В образах `latest` и `arm64` штатная локальная модель `intfloat/multilingual-e5-small` доступна без обращения к Hugging Face даже с пустым томом данных. Если задать другую модель или явно указать `EMBEDDING_MODEL_REVISION`, сервер использует выбранный источник.
+
 При первом запуске:
 1. Скачивается образ
 2. Индексируются встроенные шаблоны
