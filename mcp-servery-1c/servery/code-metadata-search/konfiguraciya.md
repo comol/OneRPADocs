@@ -129,6 +129,8 @@
 | `RESPONSE_MAX_ITEMS` | Максимум элементов на странице для всей установки; серверный потолок — `500` | `0` *(без предела)* |
 | `RESPONSE_DETAIL_LEVEL` | Уровень детализации по умолчанию: `outline` или `full` | `full` |
 
+Если обе переменные `RESPONSE_MAX_ITEMS` и `RESPONSE_DETAIL_LEVEL` не заданы, обычный вызов `get_metadata_details` (без явных `detail_level`, `max_items`, `max_chars`, `sections`, `tabular_part`, `item_id` и `include_provenance=true`) возвращает до 25 элементов в режиме `outline`. Для прежней полной карточки передайте `detail_level="full"`.
+
 ### Качество поиска
 
 | Переменная | Описание | По умолчанию |

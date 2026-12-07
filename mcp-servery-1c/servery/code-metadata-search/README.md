@@ -16,7 +16,7 @@ CodeMetadataSearchServer — комплексный MCP-сервер для гл
 
 ## Доступные инструменты MCP (28)
 
-Инструменты сгруппированы по функциональным областям.
+Инструменты сгруппированы по функциональным областям. При включённом поиске инструментов в Claude Code сервер предлагает загрузить сразу шесть методов из 28: `codesearch`, `search_function`, `get_module_structure`, `get_metadata_details`, `verify_xml` и `compact_symbol`. Порядок загрузки можно изменить в настройках клиента.
 
 ### Метаданные
 
@@ -115,8 +115,8 @@ CodeMetadataSearchServer — комплексный MCP-сервер для гл
 | Параметр | Тип | По умолчанию | Описание |
 |----------|-----|--------------|----------|
 | `max_chars` | int | `0` | Максимальный размер сериализованного ответа в символах; `0` — серверный предел: 32768 или `RESPONSE_MAX_CHARS` |
-| `max_items` | int | `0` | Максимум элементов на странице; `0` использует серверный предел |
-| `detail_level` | string | `""` | `outline` для сокращённого ответа или `full` для полного |
+| `max_items` | int | `0` | Максимум элементов на странице; `0` использует серверный предел (для обычного вызова `get_metadata_details` без явного бюджета, проекций и настроек сервера — 25, см. [get_metadata_details](#get_metadata_details)) |
+| `detail_level` | string | `""` | `outline` для сокращённого ответа или `full` для полного; пустое значение `""` использует настройку сервера (для обычного вызова `get_metadata_details` — `outline`, см. [get_metadata_details](#get_metadata_details)) |
 | `cursor` | string | `""` | Непрозрачный `next_cursor` из предыдущего усечённого ответа |
 | `include_provenance` | bool | `false` | Всегда добавлять `item_id`, `location` и `evidence_path`, в том числе когда у элемента нет реального диапазона `file:start:end`. У `get_form_artifact` и `get_report_artifact` этого параметра нет; принимают его также `compact_search`, `compact_symbol`, `compact_call` и `compact_metadata` |
 
@@ -162,7 +162,7 @@ CodeMetadataSearchServer — комплексный MCP-сервер для гл
 | `sections` | string | `""` | Через запятую: `attributes`, `tabular_parts`, `forms`, `commands`, `properties`, `predefined`, `virtual_tables`, `standard_attributes`; пустое значение возвращает все секции |
 | `tabular_part` | string | `""` | Вернуть только названную табличную часть и её колонки; автоматически включает секцию `tabular_parts` |
 
-Вызов `get_metadata_details` с именем объекта возвращает до 25 элементов в режиме `outline`. Чтобы получить следующую страницу, передайте `next_cursor` как `cursor` с теми же аргументами. Для свойств, синонимов и полей виртуальных таблиц укажите `detail_level="full"`. Для одной секции или табличной части используйте `sections` или `tabular_part`. Явный бюджет, запрос происхождения или элемента по идентификатору, а также настройки сервера `RESPONSE_DETAIL_LEVEL` и `RESPONSE_MAX_ITEMS` сохраняют прежний режим выдачи.
+В схеме инструмента `detail_level` по умолчанию равен `""` (допустимы `""`, `outline`, `full`), а `max_items` и `max_chars` — `0`. При обычном вызове с `object_name` (и при необходимости `origin`), если не переданы `detail_level`, `max_items`, `max_chars`, `sections`, `tabular_part`, `item_id`, `include_provenance=true` и не заданы переменные сервера `RESPONSE_DETAIL_LEVEL` и `RESPONSE_MAX_ITEMS`, сервер применяет `detail_level="outline"` и `max_items=25` с обычным ограничением по символам. Чтобы получить следующую страницу, передайте `next_cursor` в `cursor` с теми же аргументами. Чтобы запросить прежнюю полную карточку — со свойствами, синонимами и полями виртуальных таблиц, без автоматического ограничения в 25 элементов — передайте `detail_level="full"`. Для одной секции или табличной части используйте `sections` или `tabular_part`: явный бюджет (`max_chars`, `max_items`), проекция (`sections`, `tabular_part`), `item_id`, `include_provenance=true` и настройки сервера `RESPONSE_DETAIL_LEVEL` и `RESPONSE_MAX_ITEMS` сохраняют прежний режим выдачи.
 
 `tabular_part` позволяет не перелистывать все реквизиты большого документа ради одной табличной части. Неизвестная секция возвращает `sections_invalid`, отсутствующая табличная часть — типизированный ответ `not_found` со списком доступных имён. Курсор привязан к выбранной проекции. `attributes_total` продолжает считать собственные реквизиты объекта даже при проекции, а пустые `forms`, `commands`, `properties`, `predefined`, `based_on`, `print_forms`, `register_movements` и `register_writers` в ответ не добавляются.
 
