@@ -215,6 +215,8 @@
 | `PLUGIN_STRICT_DERIVED_STATE` | Ронять сборку целиком при ошибке derived-state hook (`on_source_file`, `on_chunk`, `on_metadata_object`) вместо пропуска единицы | `false` |
 | `PLUGIN_HOOK_TIMEOUT_SECONDS` | Бюджет времени одного вызова hook; превысивший его hook считается упавшим | `5.0` |
 
+Если обе переменные `RESPONSE_MAX_ITEMS` и `RESPONSE_DETAIL_LEVEL` не заданы, обычный вызов `get_metadata_details` возвращает до 25 элементов в режиме `outline`. Для подробной карточки передайте `detail_level="full"`.
+
 {% hint style="warning" %}
 `INDEX_STRUCTURAL`, `INDEX_DEPENDENCY_GRAPH`, `INDEX_FORM_INDEX`, `INDEX_XSD_SCHEMAS`, `SUB_INDEX_PROGRESS_WARN_SEC`, `SUB_INDEX_PROGRESS_HEARTBEAT_SEC`, `SUB_INDEX_LIVENESS_WITNESS`, `STRUCTURAL_PARSE_TIMEOUT_SEC`, `STRUCTURAL_EXCLUDE`, `GREP_DEADLINE_SEC`, `GREP_MAX_CACHED_FILE_MB`, `MCP_TOOL_WORKERS` и `VECTOR_OPTIMIZE_FINAL_MIN_DOCS` относятся к текущим исходникам CodeMetadataSearchServer. В ранее опубликованных образах их может ещё не быть.
 {% endhint %}
