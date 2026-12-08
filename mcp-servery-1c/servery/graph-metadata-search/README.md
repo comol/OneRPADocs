@@ -150,9 +150,9 @@ Graph Metadata Search строит граф связей метаданных в
 | `get_graph_tool_schema` | JSON Schema, аннотации и пример вызова инструмента. Для одного инструмента (`tool`) — ещё `details`: часть описания, которой нет в `tools/list`, — разделы `Returns:`, примеры, внутреннее устройство служебных инструментов. Описание с такой частью оканчивается строкой `More: get_graph_tool_schema(tool).` (образы от 29.11.2026) |
 | `list_plugins` | Загруженные плагины, их hooks, таблицы, порядок выполнения, ошибки и текущая plugin epoch |
 
-`get_graph_schema`, `get_graph_stats` и `list_graph_indexes` — диагностика оператора: профиль по умолчанию `standard` их не публикует, они есть в профилях `admin` и `read-only` (см. [Профили инструментов](#профили-инструментов)). Заглушки `metadata_report` больше нет ни в одном профиле.
+`get_graph_schema`, `get_graph_stats` и `list_graph_indexes` — диагностика оператора: профили `standard` и `analyst` их не публикуют, они есть в профилях `admin` и `read-only` (см. [Профили инструментов](#профили-инструментов)). Заглушки `metadata_report` больше нет ни в одном профиле.
 
-### Обычные формы (кроме профиля `read-only`)
+### Обычные формы (профили `standard` и `admin`)
 
 | Инструмент | Описание |
 |------------|----------|
@@ -161,13 +161,13 @@ Graph Metadata Search строит граф связей метаданных в
 
 Обычная форма выгружается Конфигуратором как `Forms/<Имя>/Ext/Form.bin` — двоичный контейнер, а не XML, и обычные разборщики форм её не читают. Пара публикуется под теми же именами, с теми же аргументами и той же полезной нагрузкой, что и у [CodeMetadataSearchServer](../code-metadata-search/README.md#unpack_ordinary_form): контракт один, и пара, изученная на одном сервере, вызывается так же на другом. Здесь полезная нагрузка приходит в секции `data` общего конверта ответа. Manifest и workspace считаются недоверенным вводом: абсолютные пути, выход из рабочего каталога, ссылки/junction/reparse points, дубликаты, лишние payload-файлы и превышение лимитов отклоняются до запуска сборщика. При отказе output и staging-артефакты не создаются.
 
-Пара пишет файлы на хосте — рабочий каталог при распаковке и `Form.bin` при сборке, — поэтому не публикуется в профиле `read-only` (в `standard` и `admin` публикуется). Ничего не заменяется без явного `overwrite`, но профиль `read-only` существует ровно затем, чтобы клиент не мог изменить вообще ничего, включая файловую систему. К проекту инструменты не привязаны: `project_id` и `generation` к ним не добавляются.
+Пара пишет файлы на хосте — рабочий каталог при распаковке и `Form.bin` при сборке, — поэтому не публикуется в профилях `read-only` и `analyst` (в `standard` и `admin` публикуется). Ничего не заменяется без явного `overwrite`, но read-only профили существуют ровно затем, чтобы клиент не мог изменить вообще ничего, включая файловую систему. К проекту инструменты не привязаны: `project_id` и `generation` к ним не добавляются.
 
 Записи контейнера сборка всегда пишет в открытом виде, без Deflate, что бы ни говорил флаг `deflated` в манифесте: платформа читает потоки `form` и `module` отдельного `Form.bin` только как открытый текст UTF-8 с BOM, а сжатый поток — «Ошибка формата потока» и аварийное завершение толстого клиента (наблюдалось на 8.3.27.2074). Сжатый исходник отмечается в `warnings` при распаковке и в `notes` при сборке.
 
 ### Управление проектами
 
-`list_graph_projects` и `get_graph_project_status` публикуются во всех профилях. Остальные инструменты этой группы профиль `read-only` не публикует, а `standard` публикует `register_graph_project` и `delete_graph_project` только при `GRAPH_SCOPE_ENFORCED=true`, `refresh_graph_project` — при `GRAPH_SCOPE_ENFORCED=true` или `SOURCE_UNIT_MANIFEST_ENABLED=true` (см. [Профили инструментов](#профили-инструментов)).
+`list_graph_projects` публикуется во всех профилях, `get_graph_project_status` — в `standard`, `admin` и `read-only`. Остальные инструменты этой группы профили `read-only` и `analyst` не публикуют, а `standard` публикует `register_graph_project` и `delete_graph_project` только при `GRAPH_SCOPE_ENFORCED=true`, `refresh_graph_project` — при `GRAPH_SCOPE_ENFORCED=true` или `SOURCE_UNIT_MANIFEST_ENABLED=true` (см. [Профили инструментов](#профили-инструментов)).
 
 | Инструмент | Описание |
 |------------|----------|
@@ -209,6 +209,7 @@ Graph Metadata Search строит граф связей метаданных в
 | `standard` (по умолчанию) | 47 инструментов для повседневной работы агента. Не публикуются диагностика оператора `get_graph_schema`, `get_graph_stats`, `list_graph_indexes`, перезагрузка плагинов `reload_plugins` (действие оператора; `list_plugins` остаётся) и инструменты жизненного цикла проекта, которые без нужной настройки не могут выполниться: `register_graph_project` и `delete_graph_project` публикуются только при `GRAPH_SCOPE_ENFORCED=true`, `refresh_graph_project` — при `GRAPH_SCOPE_ENFORCED=true` или `SOURCE_UNIT_MANIFEST_ENABLED=true`. Скрытые инструменты и причину называет `unavailable_tools` в `list_graph_capabilities` |
 | `admin` | Все 54 инструмента, включая диагностику оператора и `register_graph_project`, `refresh_graph_project`, `refresh_extension_layers`, `delete_graph_project`, `reload_plugins`, `unpack_ordinary_form`, `build_ordinary_form` без условий |
 | `read-only` | 47 инструментов: инструменты изменения состояния (`register_graph_project`, `refresh_graph_project`, `refresh_extension_layers`, `delete_graph_project`, `reload_plugins`) и пишущая на диск пара `unpack_ordinary_form` / `build_ordinary_form` не регистрируются — клиент их не видит |
+| `analyst` | Компактный read-only набор из 14 инструментов для системного/бизнес-аналитика 1С (13 при отключённом `business_search` и `GRAPH_ONLY=false`): `health_graph`, `list_graph_projects`, `list_graph_capabilities`, `get_object_dossier`, `search_metadata`, `search_metadata_by_description`, `business_search`, `get_access_rights`, `get_register_writers`, `get_report_dcs_lineage`, `get_form_structure`, `get_event_subscriptions`, `affected_subgraph`, `compare_base_and_extension`. Не публикует инструменты записи и администрирования, кодеки обычных форм (`unpack_ordinary_form`, `build_ordinary_form`), диагностику оператора и BSL-поиск/граф вызовов (`search_code`, `trace_call_chain`, `find_object_referrers`, `find_test_artifacts`). Снижает размер `tools/list` почти в 3 раза относительно `standard` |
 
 Число инструментов указано для настроек по умолчанию. Если установке нужен прежний набор по умолчанию, задайте `MCP_TOOL_PROFILE=admin`.
 

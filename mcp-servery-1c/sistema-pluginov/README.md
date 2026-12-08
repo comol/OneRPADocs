@@ -29,7 +29,7 @@ MCP-серверы поставляются готовыми Docker-образа
 | [1CCodeChecker](../servery/code-checker/) | Да | `onec-code-checker` | `/app/plugins` (`PLUGIN_DIR`) | Всегда включены |
 
 {% hint style="info" %}
-У Graph Metadata Search подсистема плагинов **включена по умолчанию**. Список плагинов доступен через `list_plugins` в любом профиле. Для перезагрузки через `reload_plugins(operation_id)` нужен `MCP_TOOL_PROFILE=admin`. При `GRAPH_PLUGINS_ENABLED=false` сервер пропускает каталог, а при попытке перезагрузки сообщает, что плагины отключены.
+У Graph Metadata Search подсистема плагинов **включена по умолчанию**. Список плагинов доступен через `list_plugins` в профилях `standard`, `admin` и `read-only` (в `analyst` не публикуется). Для перезагрузки через `reload_plugins(operation_id)` нужен `MCP_TOOL_PROFILE=admin`. При `GRAPH_PLUGINS_ENABLED=false` сервер пропускает каталог, а при попытке перезагрузки сообщает, что плагины отключены.
 {% endhint %}
 
 {% hint style="info" %}
