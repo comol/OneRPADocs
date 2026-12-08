@@ -251,7 +251,7 @@
     * [Полный пример запуска](mcp-servery-1c/prodvinutoe-ispolzovanie/polnyj-primer-zapuska.md)
     * [Кеширование БД](mcp-servery-1c/prodvinutoe-ispolzovanie/keshirovanie-bd.md)
     * [Docker Compose](mcp-servery-1c/prodvinutoe-ispolzovanie/docker-compose.md)
-    * [Шлюз LiteLLM](mcp-servery-1c/prodvinutoe-ispolzovanie/shlyuz-litellm.md)
+    * [Шлюз MCP 1С](mcp-servery-1c/prodvinutoe-ispolzovanie/shlyuz-litellm.md)
     * [GPU ускорение](mcp-servery-1c/prodvinutoe-ispolzovanie/gpu-uskorenie.md)
   * [Устранение неполадок](mcp-servery-1c/ustranenie-nepoladok/README.md)
     * [Проблемы Docker](mcp-servery-1c/ustranenie-nepoladok/docker-problemy.md)

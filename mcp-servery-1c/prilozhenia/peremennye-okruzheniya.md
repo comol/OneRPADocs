@@ -623,16 +623,90 @@
 - `SPPR_MODEL_DB` — индекс модели проекта (SQLite). По умолчанию `data/model.sqlite3` в каталоге проекта.
 - `SPPR_MODEL_DIR` — корпус модели проекта (файлы Markdown). По умолчанию `data/model` в каталоге проекта.
 
-## Шлюз LiteLLM (опционально)
+## Шлюз MCP 1С (опционально)
 
-Переменные шаблона `litellm/` в `MCP_Distr` (задаются в локальном `.env`, секреты в git не добавляются):
+Переменные комплекта `litellm/` в `MCP_Distr`. Они задаются в файле `.env` рядом с `docker-compose.yml`. Полный список имён без значений — `litellm/env.example`. Секреты в git не добавляются.
 
-- `POSTGRES_PASSWORD` — пароль базы данных PostgreSQL (обязательно).
-- `LITELLM_MASTER_KEY` — главный ключ администратора LiteLLM, начинается с `sk-` (обязательно).
-- `POSTGRES_USER` — пользователь PostgreSQL. По умолчанию `litellm`.
-- `POSTGRES_DB` — имя базы данных PostgreSQL. По умолчанию `litellm`.
-- `LITELLM_PORT` — локальный порт шлюза на `127.0.0.1`. По умолчанию `4011`.
-- `COMPOSE_PROJECT_NAME` — имя проекта Docker Compose. По умолчанию `mcp-1c-litellm`.
-- `MCP_URL_HELP`, `MCP_URL_GRAPH`, `MCP_URL_CODE`, `MCP_URL_SSL`, `MCP_URL_SYNTAX`, `MCP_URL_TEMPLATES`, `MCP_URL_CHECKER` — URL семи подключаемых MCP-серверов (обязательно; примеры на той же машине — `http://host.docker.internal:80xx/mcp`).
+### Основные
 
-Запуск, выпуск виртуального ключа с `mcp_tool_search_enabled` и лимиты памяти: [Шлюз LiteLLM](../prodvinutoe-ispolzovanie/shlyuz-litellm.md).
+| Переменная | По умолчанию | Назначение |
+|---|---|---|
+| `POSTGRES_PASSWORD` | создаёт `setup` | Пароль базы PostgreSQL. Обязательна |
+| `LITELLM_MASTER_KEY` | создаёт `setup` | Главный ключ администратора (`sk-` и 48 символов). Сотрудникам не выдаётся. Обязательна |
+| `LITELLM_SALT_KEY` | создаёт `setup` | Ключ шифрования учётных данных в базе. Обязательна. Не меняйте после первого запуска: сохранённые учётные данные перестанут расшифровываться |
+| `POSTGRES_USER` | `litellm` | Пользователь PostgreSQL |
+| `POSTGRES_DB` | `litellm` | Имя базы PostgreSQL |
+| `LITELLM_PORT` | `4011` | Порт шлюза на `127.0.0.1` |
+| `COMPOSE_PROJECT_NAME` | `mcp-1c-litellm` | Имя проекта Docker Compose |
+| `LITELLM_MEM_LIMIT` | `2048m` | Лимит памяти контейнера `litellm` (`mem_limit` и `memswap_limit`) |
+
+### Адреса MCP-серверов
+
+Задавайте, если сервер работает на другом узле или порту. Неактивные серверы можно не указывать.
+
+| Переменная | По умолчанию |
+|---|---|
+| `MCP_URL_HELP` | `http://host.docker.internal:8003/mcp` |
+| `MCP_URL_GRAPH` | `http://host.docker.internal:8006/mcp` |
+| `MCP_URL_CODE` | `http://host.docker.internal:8000/mcp` |
+| `MCP_URL_SSL` | `http://host.docker.internal:8008/mcp` |
+| `MCP_URL_SYNTAX` | `http://host.docker.internal:8002/mcp` |
+| `MCP_URL_TEMPLATES` | `http://host.docker.internal:8004/mcp` |
+
+Для примера с несколькими базами 1С в `env.example` закомментированы `MCP_URL_CODE_UT` (`http://host.docker.internal:8010/mcp`), `MCP_URL_GRAPH_UT` (`…:8016/mcp`), `MCP_URL_CODE_ERP` (`…:8040/mcp`) и `MCP_URL_GRAPH_ERP` (`…:8026/mcp`). Они работают, только если раскомментировать пример и в `config.template.yaml`, и в `docker-compose.yml`.
+
+### Docker Compose и расширения
+
+| Переменная | По умолчанию | Назначение |
+|---|---|---|
+| `COMPOSE_PROFILES` | — | `tls` — включить контейнер Caddy при каждом запуске `setup` и `update` |
+| `COMPOSE_FILE` | — | Дополнительные файлы Compose (стандартная переменная Docker Compose). `setup` её учитывает |
+| `GATEWAY_IMAGE` | закреплённый образ LiteLLM | Подмена образа шлюза. Оставьте пустой |
+| `LICENSE_KEY_GATEWAY` | — | Зарезервирована, в текущей версии не используется |
+
+### Профиль tls (HTTPS и раздача правил)
+
+| Переменная | По умолчанию | Назначение |
+|---|---|---|
+| `CADDY_SITE_ADDRESS` | `localhost` | Имя или IP шлюза для сотрудников. Должно совпадать с сертификатом |
+| `CADDY_TLS_MODE` | `internal` | `internal` — внутренний центр сертификации Caddy, `cert` — сертификат компании |
+| `CADDY_BIND_ADDRESS` | `0.0.0.0` | Интерфейс хоста для HTTPS-порта |
+| `CADDY_HTTPS_PORT` | `443` | HTTPS-порт на хосте |
+| `CADDY_CERTS_DIR` | `./caddy/certs` | Каталог сертификата и ключа для режима `cert` |
+| `CADDY_TLS_CERT_NAME` | `tls.crt` | Имя файла сертификата (цепочка PEM) |
+| `CADDY_TLS_KEY_NAME` | `tls.key` | Имя файла закрытого ключа |
+| `CADDY_MEM_LIMIT` | `128m` | Лимит памяти контейнера `caddy` |
+| `RULES_DIR` | `./rules` | Каталог пакета правил, который раздаётся по `/rules/` |
+| `AI_RULES_VERSION` | — | Версия пакета правил, если не передан `-RulesVersion` |
+
+### Модели
+
+Пресет модели включается, когда задана его обязательная переменная (отмечена в таблице), после повторного запуска `setup`.
+
+| Переменная | По умолчанию | Назначение |
+|---|---|---|
+| `DEEPSEEK_API_KEY` | — | Ключ DeepSeek. Обязательна для DeepSeek |
+| `DEEPSEEK_MODEL` | `deepseek-chat` | Модель DeepSeek |
+| `DEEPSEEK_API_BASE` | адрес провайдера | Другой адрес API DeepSeek |
+| `GIGACHAT_CREDENTIALS` | — | Строка авторизации GigaChat (base64 от `client_id:client_secret`). Обязательна для GigaChat |
+| `GIGACHAT_MODEL` | `GigaChat-2-Max` | Модель GigaChat |
+| `GIGACHAT_SCOPE` | `GIGACHAT_API_PERS` | Область доступа GigaChat |
+| `GIGACHAT_CA_CERT` | — | Путь на хосте к PEM-файлу Russian Trusted Root CA. Монтируется в контейнер только на чтение |
+| `YANDEX_API_KEY` | — | Ключ API Yandex Cloud. Обязательна для YandexGPT вместе с `YANDEX_FOLDER_ID` |
+| `YANDEX_FOLDER_ID` | — | Идентификатор каталога Yandex Cloud |
+| `YANDEX_MODEL` | `yandexgpt/latest` | Модель YandexGPT |
+| `YANDEX_API_BASE` | `https://ai.api.cloud.yandex.net/v1` | Адрес API YandexGPT |
+| `MWS_API_KEY` | — | Ключ MWS GPT. Обязательна для MWS GPT |
+| `MWS_API_BASE` | `https://api.gpt.mws.ru/v1` | Адрес API MWS GPT (или адрес проекта `https://gpt.mwsapis.ru/projects/<проект>/openai/v1`) |
+| `MWS_MODEL` | `gpt-oss-120b` | Модель MWS GPT |
+| `OLLAMA_BASE_URL` | — | Адрес Ollama, например `http://host.docker.internal:11434`. Обязательна для Ollama |
+| `OLLAMA_MODEL` | `qwen2.5-coder:14b` | Модель Ollama |
+| `OLLAMA_API_KEY` | — | Ключ Ollama, если сервер его требует |
+| `LMSTUDIO_BASE_URL` | — | Адрес LM Studio, например `http://host.docker.internal:1234/v1`. Обязательна для LM Studio |
+| `LMSTUDIO_MODEL` | `local-model` | Модель LM Studio |
+| `LMSTUDIO_API_KEY` | `lm-studio` | Ключ LM Studio |
+| `VLLM_BASE_URL` | — | Адрес vLLM, например `http://host.docker.internal:8000/v1`. Обязательна для vLLM |
+| `VLLM_MODEL` | `vllm-model` | Модель vLLM |
+| `VLLM_API_KEY` | `fake-api-key` | Ключ vLLM |
+
+Установка, сотрудники, модели и HTTPS: [Шлюз MCP 1С](../prodvinutoe-ispolzovanie/shlyuz-litellm.md).
