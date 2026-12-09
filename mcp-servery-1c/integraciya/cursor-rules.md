@@ -17,6 +17,8 @@
 
 ### Установка
 
+В Claude Code и GitHub Copilot CLI правила ставятся одной командой — см. [Установка правил ai_rules_1c одной командой](ustanovka-pravil-odnoj-komandoj.md). Лучше всего правила работают в DSH, там они уже встроены.
+
 ```powershell
 # Клонирование репозитория
 git clone https://github.com/comol/ai_rules_1c.git

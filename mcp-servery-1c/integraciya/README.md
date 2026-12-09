@@ -11,6 +11,7 @@ MCP-серверы подключаются к Cursor через файл кон
 - [Формат mcp.json](cursor-mcp-json.md) — структура конфигурации
 - [Несколько серверов](neskolko-serverov.md) — подключение всех серверов
 - [Cursor Rules для 1С](cursor-rules.md) — правила для эффективной работы
+- [Установка правил ai_rules_1c одной командой](ustanovka-pravil-odnoj-komandoj.md) — плагин `1c-rules` для Claude Code и GitHub Copilot CLI
 - [OneMCP](onemcp.md) — MCP-сервер внутри расширения 1С, протокол и границы безопасности
 
 ## Быстрый старт
