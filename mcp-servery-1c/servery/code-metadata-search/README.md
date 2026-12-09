@@ -88,7 +88,7 @@ CodeMetadataSearchServer — комплексный MCP-сервер для гл
 
 У каждого инструмента есть аннотации MCP. Инструменты, которые ничего не меняют, — `readOnlyHint: true`. `reindex`, `register_external_result_link`, `unpack_ordinary_form`, `build_ordinary_form` и `plugin_reload` — `readOnlyHint: false`; из них `reindex` и оба инструмента обычных форм — `destructiveHint: true`, `register_external_result_link` — `idempotentHint: true`. Все инструменты — `openWorldHint: false`: ответ берётся из локального индекса и выгрузки. `initialize` сообщает `serverInfo.name` = `CodeMetadataSearchServer` и в `serverInfo.version` — версию сборки (короткую ревизию, из которой собран образ; ту же отдают `/live` и `stats`). С 29.11.2026 `initialize` отдаёт и `instructions`: ответную сторону бюджета, общую для инструментов с `max_chars` (поля `items_total`, `items_returned`, `truncated`, `next_cursor`; когда у элемента есть `item_id`, `location` и `evidence_path`, что добавляет `include_provenance=true`, когда в ответе есть `budget`). В описаниях инструментов этот абзац больше не повторяется — каждый по-прежнему сам называет свои параметры бюджета и умолчание 32768 или `RESPONSE_MAX_CHARS`. `tools/list` стал короче на 17% (52 862 → 43 694 байта).
 
-Неудачный вызов приходит клиенту как ошибка инструмента — `isError: true`, — а текст у него тот же JSON: `status: "error"`, `error`, `error_code`. Успешными ответами остаются типизированный `not_found`, `degraded` и вердикт `verify_xml` внутри `data` (например, `invalid`).
+Неудачный вызов приходит клиенту как ошибка инструмента — `isError: true`, — а текст у него тот же JSON: `status: "error"`, `error`, `error_code`. Успешными ответами остаются типизированный `not_found`, `degraded` и вердикт `verify_xml` внутри `data` (например, `invalid` или `unsupported`).
 
 ---
 
@@ -375,10 +375,11 @@ MCP-валидацией до выполнения инструмента с у�
 
 - `valid` — XML разобран и соответствует схеме (`errors: []`).
 - `invalid` — XML разобран и схема загружена, но документ нарушает схему (в `errors` — сообщения валидатора).
+- `unsupported` — XML разобран, но сгенерированная схема не может вынести вердикт: так отвечает проверка управляемой формы, когда `form.xsd` из выгрузки не знает её стандартных элементов (`reason: "form_schema_incomplete"`, см. таблицу ниже). Это не `valid`: форму нужно проверить другим способом.
 - `error` — проверка не состоялась: неверная комбинация параметров, ошибка чтения входного файла (`XML input error`), синтаксическая ошибка или DTD в XML (`XML parse error` / `XML with a DTD is not supported`), ошибка чтения или компиляции схемы либо её `include`/`import` (`Schema load error`), а для сгенерированной схемы — также ситуации с полем `reason` ниже. Ошибка загрузки схемы всегда приходит как `error`, а не `invalid`.
 - `not_found` — неизвестный `object_type` (когда `xsd_path` не задан).
 
-Если проверить XML по сгенерированной схеме (`object_type`) не удалось, ответ со статусом `error` несёт поле `reason`, а в `errors` написано, что делать:
+Если проверить XML по сгенерированной схеме (`object_type`) не удалось или удалось не до конца, в ответе есть поле `reason`, а в `errors` написано, что делать. Статус такого ответа — `error`, у `form_schema_incomplete` — `unsupported`:
 
 | `reason` | Когда |
 |----------|-------|
@@ -386,8 +387,9 @@ MCP-валидацией до выполнения инструмента с у�
 | `xsd_disabled` | Генерация схем выключена: `INDEX_HELP=false` или `INDEX_XSD_SCHEMAS=false` (в тексте названа та переменная, что выключена) |
 | `schema_not_generated` | В выгрузке нет объектов этого типа, например каталога `DataProcessors`, — схему не из чего вывести. Поле `schema` называет файл схемы |
 | `external_object_not_supported` | XML внешней обработки или внешнего отчёта (корень `ExternalDataProcessor` / `ExternalReport`, или `object_type` `ВнешняяОбработка`, `ExternalDataProcessor`, `ВнешнийОтчет`, `ExternalReport`). Внешние объекты не входят в выгрузку конфигурации, схемы для их корневого файла нет. Формы внешней обработки проверяются с `object_type="Форма"`, корневой файл — загрузкой в платформу (`/LoadExternalDataProcessorOrReportFromFiles`) |
+| `form_schema_incomplete` | Статус `unsupported`. Проверяется управляемая форма (`object_type="Форма"` / `"Form"`, корень `Form` в пространстве имён `http://v8.1c.ru/8.3/xcf/logform`), а в её XML есть стандартные элементы формы, которых схема `form.xsd` не знает, потому что их нет ни в одной форме выгрузки. Например, `WindowOpeningMode`, `SaveDataInSettings`, `AutoSaveDataInSettings`, `SavedData`, `Pages`/`Page`, `CheckBoxField`. Поле `schema` — `form.xsd`. В `errors` перечислены недостающие элементы (до десяти) и предложено проверить форму через `1c-form-validate`, загрузкой в платформу или своей схемой в `xsd_path`. Настоящие ошибки по-прежнему дают `invalid`: неизвестный тег, опечатка в элементе, который схема уже знает, неверный состав `Title`, `Settings`, `NumberQualifiers`, `Action` или `Event`. Проверку по явной схеме `xsd_path` это не затрагивает |
 
-Поле `reason` и проверка внешних объектов — с образа 21.11.2026. До него XML внешней обработки с `object_type="Обработка"` получал ошибку «схема не сгенерирована» или ложный `invalid`.
+Поле `reason` и проверка внешних объектов — с образа 21.11.2026. До него XML внешней обработки с `object_type="Обработка"` получал ошибку «схема не сгенерирована» или ложный `invalid`. Статус `unsupported` и `form_schema_incomplete` — с образа 09.12.2026. До него форма со стандартными элементами, которых нет в выгрузке, получала ложный `invalid` (This element is not expected).
 
 | Параметр | Тип | По умолчанию | Описание |
 |----------|-----|--------------|----------|
