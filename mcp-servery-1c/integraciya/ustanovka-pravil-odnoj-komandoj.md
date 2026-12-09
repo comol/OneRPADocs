@@ -1,6 +1,6 @@
 # Установка правил ai_rules_1c одной командой
 
-Правила [ai_rules_1c](https://github.com/comol/ai_rules_1c) лучше всего работают в DSH. В сборке они уже стоят и настроены вместе с OpenSpec и подключением MCP, отдельно ставить их не нужно. Как получить DSH — в разделе [Получение и обновление](../../pi-dsh-1c/poluchenie-i-obnovlenie.md). Если DSH у вас куплен, а правила уже стоят в другом агенте, выполните там команду `/installdsh`: она сама найдёт в личном кабинете архив для вашей системы, скачает и распакует его.
+Правила [ai_rules_1c](https://github.com/comol/ai_rules_1c) лучше всего работают в DSH. В сборке они уже стоят и настроены вместе с OpenSpec и настройками подключения MCP, отдельно ставить их не нужно. Как получить DSH — в разделе [Получение и обновление](../../pi-dsh-1c/poluchenie-i-obnovlenie.md). Если DSH у вас куплен, а правила уже стоят в другом агенте, выполните там команду `/installdsh`: она сама найдёт в личном кабинете архив для вашей системы, скачает и распакует его.
 
 Claude Code и GitHub Copilot CLI можно использовать дополнительно. В обоих правила ставятся плагином `1c-rules` из каталога плагинов (marketplace) на GitHub. Нужна одна команда в терминале и одна просьба к агенту в папке проекта.
 
@@ -25,7 +25,7 @@ Successfully installed plugin: 1c-rules@1c-rules (scope: user)
 
 Проверка: `claude plugin list` показывает `1c-rules@1c-rules` со статусом `enabled`.
 
-В версиях старше 2.1.337 флага `--marketplace` нет. Тогда нужны две команды:
+В версиях ниже 2.1.337 флага `--marketplace` нет. Тогда нужны две команды:
 
 ```sh
 claude plugin marketplace add comol/ai_rules_1c
@@ -40,6 +40,8 @@ Copilot CLI читает тот же каталог, что и Claude Code:
 copilot plugin marketplace add comol/ai_rules_1c && copilot plugin install 1c-rules@1c-rules
 ```
 
+В Windows PowerShell 5.1 выполните эти две команды по очереди — он не поддерживает `&&`.
+
 В выводе должны быть строки:
 
 ```text
@@ -51,7 +53,7 @@ Plugin "1c-rules" installed successfully. Installed 2 skills.
 
 ## Поставить правила в проект 1С
 
-Плагин сам не кладёт правила в проект. Он добавляет агенту два навыка: `install` (установка) и `update` (обновление). Поэтому второй шаг такой:
+Установка плагина сама по себе не кладёт файлы правил в проект — плагин добавляет агенту два навыка: `install` (установка) и `update` (обновление). В Claude Code с PowerShell при открытии готового 1С-проекта хук `SessionStart` может запустить установку автоматически; в Copilot CLI (и если в Claude Code файлы не появились) выполните второй шаг:
 
 1. Откройте Claude Code или Copilot CLI в папке 1С-проекта.
 2. Попросите: «Поставь правила 1С».
@@ -59,8 +61,8 @@ Plugin "1c-rules" installed successfully. Installed 2 skills.
 
 Куда попадут файлы:
 
-- Claude Code — в `.claude/`: `rules-1c/`, `agents/`, `commands/`;
-- Copilot CLI — в `.github/`: `copilot-instructions.md`, `rules-1c/`, `agents/`, `skills/`.
+- Claude Code — в `.claude/`: `rules-1c/`, `agents/`, `commands/`, `skills/` (плюс `AGENTS.md` и `CLAUDE.md` в корне проекта);
+- Copilot CLI — в `.github/`: `copilot-instructions.md`, `rules-1c/`, `agents/`, `prompts/`, `skills/` (плюс `AGENTS.md` в корне проекта).
 
 Если установщик поменял настройки MCP, перезапустите агента. Обновить правила потом можно просьбой «Обнови правила 1С»: навык `update` не трогает ваши `USER-RULES.md`, `memory.md` и `LLM-RULES.md`.
 
