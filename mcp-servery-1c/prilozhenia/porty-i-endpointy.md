@@ -61,32 +61,6 @@ Graph Metadata Search по умолчанию обслуживает `streamable
 
 Если Bolt-порт Neo4j при старте Graph Metadata Search ещё не отвечает, сервер ждёт его до 600 с (одна строка `WARNING` на попытку), а не завершается и не перезапускается Docker'ом. Когда Neo4j возвращается после сбоя, сервер восстанавливается без перезапуска: `/healthz`, `get_object_dossier` и `trace_call_chain` снова отвечают. Отвеченные пробы `/health`, `/healthz`, `/ready`, `/readyz` в access-лог не пишутся. `initialize` сообщает имя `Graph Metadata Search` и ревизию сборки.
 
-## LiteLLM для 1С (опционально)
-
-Комплект `litellm/` в `MCP_Distr` публикует шлюз только на `127.0.0.1` (порт по умолчанию `4011`, задаётся через `LITELLM_PORT`). Порт PostgreSQL наружу не публикуется.
-
-| Порт | Где открыт | Назначение |
-|------|------------|------------|
-| 4011 | `127.0.0.1` | Шлюз LiteLLM (`LITELLM_PORT`) |
-| 443 | `0.0.0.0` (`CADDY_BIND_ADDRESS`) | HTTPS через Caddy, только с профилем `tls` (`CADDY_HTTPS_PORT`). Порт 80 не публикуется |
-
-| Эндпоинт | Назначение |
-|----------|------------|
-| `/mcp` | Поиск инструментов: 4 инструмента для ключа с `mcp_tool_search_enabled` (профиль `poisk`); главный ключ видит полный каталог |
-| `/polnyj/mcp` | Набор «Полный» — Help, Graph, Code, SSL, Syntax, Templates |
-| `/analiz/mcp` | Набор «Анализ» — Help, Graph, Code, SSL, Templates |
-| `/proverka/mcp` | Набор «Проверка кода» — Help, Code, Syntax |
-| `/v1/chat/completions`, `/v1/models` | OpenAI-совместимый доступ к подключённым моделям (ключ сотрудника) |
-| `/v1/mcp/server`, `/key/generate`, `/key/list`, `/key/delete` | API управления (заголовок `Authorization: Bearer <LITELLM_MASTER_KEY>`) |
-| `/spend/logs/v2` | Журнал расходов на модели (читает `tools/team_report.py`) |
-| `/ui` | Интерфейс администратора LiteLLM |
-| `/health/liveliness` | Проверка готовности (используют `setup`, `update` и healthcheck) |
-| `/rules/manifest.json` | Манифест пакета правил ai_rules_1c, только через Caddy (профиль `tls`) |
-
-Остальные маршруты закрыты белым списком `allowed_routes` и отвечают 403. В наборы попадают только активные серверы. MCP-клиенты передают ключ в заголовке `x-litellm-api-key`.
-
-Установка, ключи сотрудников, HTTPS и расход токенов: [LiteLLM для 1С](../prodvinutoe-ispolzovanie/shlyuz-litellm.md).
-
 ## Полные URL для mcp.json
 
 ```json

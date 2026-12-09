@@ -156,6 +156,6 @@ docker run -d -p 8002:8002 --name 1c_syntaxcheck_mcp -e LICENSE_KEY=YOUR_LICENSE
 - [MCP серверы](servery/) — установка и настройка каждого сервера
 - [Интеграция](integraciya/) — mcp.json, несколько серверов
 - [Доработка MCP: система плагинов](sistema-pluginov/) — как расширять серверы без пересборки образов
-- [Продвинутое использование](prodvinutoe-ispolzovanie/) — скрипты, docker-compose, шлюз LiteLLM, GPU
+- [Продвинутое использование](prodvinutoe-ispolzovanie/) — скрипты, docker-compose, GPU
 - [Устранение неполадок](ustranenie-nepoladok/) — решение типовых проблем
 - [Приложения](prilozhenia/) — справочные таблицы, глоссарий
