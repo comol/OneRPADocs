@@ -106,6 +106,7 @@ MATCH (m:IndexingMarker {name: 'metadata_load', project_name: $project}) DETACH 
 | `VECTOR_INDEX_DIMENSION` | Ожидаемая размерность векторного индекса процедур; если не задана, сервер читает её из метаданных индекса | *(авто)* |
 | `LOCAL_EMBEDDING_MODEL` | Локальная CPU модель (sentence-transformers). Совместимый алиас — `OFFLINE_EMBEDDING_MODEL` | `intfloat/multilingual-e5-small` |
 | `EMBEDDING_ALLOW_OFFLINE_FALLBACK` | Разрешить автопереход на локальную модель при недоступности API | `true` |
+| `EMBEDDING_IDLE_UNLOAD_SECONDS` | Секунд бездействия до выгрузки локальной модели эмбеддингов из ОЗУ (перезагружается автоматически при следующем обращении); `0` выключает | `600` |
 
 Старые имена `OPENAI_EMBEDDING_API_BASE`, `OPENAI_EMBEDDING_API_KEY` и `OPENAI_EMBEDDING_MODEL` остаются совместимыми алиасами.
 

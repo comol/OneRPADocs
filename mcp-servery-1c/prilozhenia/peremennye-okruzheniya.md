@@ -181,7 +181,7 @@
 | `EMBEDDING_CACHE_SIZE` | Размер LRU-кэша эмбеддингов запросов | `256` |
 | `EMBEDDING_DIMENSIONS` | Размерность эмбеддингов | *(авто)* |
 | `EMBED_BATCH_SIZE_API` | Размер пакета для внешнего embedding API | `64` |
-| `EMBED_BATCH_SIZE_LOCAL` | Размер пакета для локальной embedding-модели | `64` |
+| `EMBED_BATCH_SIZE_LOCAL` | Размер пакета для локальной embedding-модели | `128` |
 | `EMBED_QUEUE_CAPACITY` | Ёмкость очереди подготовленных пакетов | *(авто: четыре размера пакета)* |
 | `BATCH_MAX_RETRIES` | Максимум попыток пакета при временной ошибке провайдера | `10` |
 | `BATCH_BACKOFF_BASE` | Основание экспоненциальной паузы между попытками | `2.0` |
@@ -195,6 +195,7 @@
 | `EMBEDDING_PROVIDER_AMBIGUITY` | Политика неоднозначной legacy-конфигурации | `error` |
 | `EMBEDDING_MEMORY_BUDGET_MB` | Бюджет памяти локальной embedding-модели | `4096` |
 | `EMBEDDING_MEMORY_BUDGET_MODE` | `refuse`, `warn` или `off` | `refuse` |
+| `EMBEDDING_IDLE_UNLOAD_SECONDS` | Секунд бездействия до выгрузки локальной модели эмбеддингов из ОЗУ (перезагружается автоматически при следующем обращении); `0` выключает. На отпечаток индекса не влияет | `600` |
 | `VECTOR_PROFILE` | Профиль zvec: `fast_index`, `balanced`, `memory_saver`, `quality` | `fast_index` |
 | `VECTOR_OPTIMIZE_ENABLED` | Разрешить оптимизацию zvec | `true` |
 | `VECTOR_IPC_RECOVERY_SEGMENT_DOCS` | Максимум документов в сегменте новой коллекции при восстановлении после ошибки `invalid_ipc_frame`. Допустимо от 1 000 до 10 000 000. | `10000` |
@@ -289,6 +290,7 @@
 | `EMBEDDING_API_KEY` | Ключ API эмбеддингов | — |
 | `EMBEDDING_MODEL` | Модель API эмбеддингов | `qwen/qwen3-embedding-8b` |
 | `LOCAL_EMBEDDING_MODEL` | Резервная локальная CPU-модель. Совместимый алиас — `OFFLINE_EMBEDDING_MODEL` | `intfloat/multilingual-e5-small` |
+| `EMBEDDING_IDLE_UNLOAD_SECONDS` | Секунд бездействия до выгрузки локальной модели эмбеддингов из ОЗУ (перезагружается автоматически при следующем обращении); `0` выключает | `600` |
 | `ENABLE_CODE_SEARCH` | Поиск по BSL-коду | `true` |
 | `ENABLE_BUSINESS_SEARCH` | Семантический поиск по бизнес-описаниям | `true` |
 | `CALCULATE_BUSINESS_INFO` | Использовать бизнес-описания: генерировать LLM и подтягивать `business_info.html` рядом с объектом | `false` |
