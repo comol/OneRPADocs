@@ -32,10 +32,11 @@ KD20 помогает ИИ писать и дорабатывать правил
 
 ## Поставка и требования
 
-- Образ: `comol/1c_conversion_data_mcp`, версия **0.7.0** от 23.11.2026; теги `latest`
+- Образ: `comol/1c_conversion_data_mcp`, версия **0.8.0** от 09.12.2026; теги `latest`
   (Linux/amd64) и `arm64` (Linux/arm64), других тегов на Docker Hub нет.
   Варианта `light` нет: embeddings сервер не использует. При `IMAGE_VARIANT=light` ставится `latest`.
-  Образ — **0.7.0** (77 инструментов), включая `suggest_value_mappings`, `ed_trace`,
+  Образ — **0.8.0** (80 инструментов), включая `diagnose_upgrade`, `patch_rule`,
+  `configure_exchange`, `suggest_value_mappings`, `ed_trace`,
   `ed_pair_validate`, `ed_draft_module`, `ed_patch_extension` и `ed_transfer_kd2`.
 - Ключ в `config.env`: `LICENSE_KEY_KD20`; внутри контейнера — `LICENSE_KEY` или путь к файлу
   ключа в `LICENSE_KEY_FILE`.
@@ -56,10 +57,10 @@ KD20 помогает ИИ писать и дорабатывать правил
 
 | Группа | Инструменты |
 |---|---|
-| Базы и обмены | `set_base`, `describe_bases`, `delete_base`, `base_launch_string`, `check_base_in_1c`, `set_exchange`, `describe_exchanges`, `delete_exchange` |
-| Конфигурации | `load_configuration`, `list_configurations`, `list_metadata`, `describe_object`, `compare_configurations` |
+| Базы и обмены | `set_base`, `describe_bases`, `delete_base`, `base_launch_string`, `check_base_in_1c`, `set_exchange`, `describe_exchanges`, `delete_exchange`, `configure_exchange` |
+| Конфигурации | `load_configuration`, `list_configurations`, `list_metadata`, `describe_object`, `compare_configurations`, `diagnose_upgrade` |
 | Подбор соответствий | `suggest_object_mappings`, `suggest_property_mappings`, `suggest_value_mappings` (ПКЗ перечислений) |
-| Набор правил | `create_ruleset`, `draft_ruleset`, `list_rulesets`, `describe_ruleset`, `set_object_rule`, `delete_object_rule`, `set_object_rules_flags`, `set_property_rule`, `delete_property_rule`, `set_value_map`, `set_export_rule`, `delete_export_rule`, `set_clear_rule`, `set_conversion_handler`, `set_parameter`, `set_algorithm`, `set_query`, `bind_configurations`, `draft_correspondent_ruleset` |
+| Набор правил | `create_ruleset`, `draft_ruleset`, `list_rulesets`, `describe_ruleset`, `set_object_rule`, `delete_object_rule`, `set_object_rules_flags`, `set_property_rule`, `delete_property_rule`, `set_value_map`, `set_export_rule`, `delete_export_rule`, `set_clear_rule`, `set_conversion_handler`, `set_parameter`, `set_algorithm`, `set_query`, `patch_rule`, `bind_configurations`, `draft_correspondent_ruleset` |
 | Проверка и выгрузка | `validate_ruleset`, `generate_rules_xml`, `preview_rules_xml`, `import_rules_xml`, `diff_rulesets`, `pack_rules_zip`, `export_handlers_bsl`, `locate_handler_line` |
 | Проверки в копии базы (необязательно) | `check_rules_in_1c`, `dump_rules_from_1c`, `exchange_plans_in_1c`, `check_registration_in_1c` |
 | Навигация по готовым правилам | `search_ruleset_code`, `read_handler`, `trace_object`, `handler_queries` |
@@ -74,8 +75,24 @@ KD20 помогает ИИ писать и дорабатывать правил
   данных базы (`data_server_url`) и признак копии (`sandbox=true`). `set_exchange` связывает
   две базы в обмен: источник и приёмник, технология `КД2` (правила обмена XML) или `КД3`
   (EnterpriseData, с версией формата), планы обмена сторон и для КД 2 — правила этого
-  направления, корреспондента и регистрации. `describe_exchanges` возвращает и `шаги` —
-  вызовы инструментов KD20 для этого обмена с заполненными аргументами.
+  направления, корреспондента и регистрации. `describe_exchanges` возвращает `шаги` —
+  вызовы инструментов KD20 для этого обмена с заполненными аргументами — и сводку
+  `версии_сторон` (ожидаемая и фактическая версия конфигурации, сторона, `расхождение`
+  `true`/`false`/`null`, `статус` `совпадает`/`расхождение`/`неизвестно` и источник
+  фактической версии — `check_base_in_1c` или `load_configuration`; `check_base_in_1c`
+  сохраняет последнюю проверку в профиле при совпадении базы).
+  `configure_exchange` настраивает обмен снаружи одним вызовом (базы, опциональные выгрузки,
+  правила по пути или `rules_xml`, `path_map` в пределах `KD20_ALLOWED_ROOTS`, автоперевод
+  `localhost`/`127.0.0.1` → `host.docker.internal` в Docker и перечитывание `KD20_CONFIG_FILE`
+  по `config_file`).
+- **Диагностика обновления и починка по одной строке.** `diagnose_upgrade` (только чтение)
+  проверяет набор правил и опционально правила регистрации против новых выгрузок источника
+  и/или приёмника без изменения набора, отделяет новые проблемы релиза (`сломается`,
+  `новые_проблемы`) от прежних и сопоставляет изменения метаданных с затронутыми правилами.
+  `patch_rule` атомарно правит один элемент (ПКО, ПКС, ПКГС, ПКЗ, ПВД, ПОД, обработчик
+  конвертации, алгоритм, запрос, параметр) с жёсткой проверкой схемы КД 2.0, сборкой и
+  повторным разбором XML (запрет управляющих символов XML 1.0), предпросмотром (`dry_run`) и
+  откатом при новых ошибках проверки (`reject_new_errors=true`).
   `base_launch_string` даёт командную строку запуска (Предприятие или Конфигуратор, толстый
   или тонкий клиент), программу и аргументы отдельно и строку соединения (`File=…;`,
   `Srvr=…;Ref=…;`, `ws=…;`) для COM и `/IBConnectionString`; пароль — маской, настоящий только
@@ -224,21 +241,22 @@ KD20 помогает ИИ писать и дорабатывать правил
 У каждого инструмента есть аннотации MCP, по ним клиент решает, что выполнять без
 подтверждения:
 
-- `readOnlyHint: true` — только читает: 37 инструментов;
+- `readOnlyHint: true` — только читает: 38 инструментов;
 - `destructiveHint: true` — удаляет сохранённое или молча заменяет целиком набор правил,
   правила регистрации либо файл по указанному пути: 19 инструментов (пять `delete_*`,
   `create_ruleset`, `draft_*`, `import_*`, `generate_*`, `build_registration_rules`,
   `pack_rules_zip`, `export_handlers_bsl`, `dump_rules_from_1c`, `ed_draft_module`,
   `ed_patch_extension`, `ed_transfer_kd2`);
-- остальные 21 меняют то, что названо в вызове, но не разрушают;
+- остальные 23 меняют то, что названо в вызове, но не разрушают;
 - `openWorldHint: true` — обращается к базе 1С через сервер данных: 5 инструментов
   (`*_in_1c` и `dump_rules_from_1c`).
 
 Закрытые наборы значений объявлены в схеме как enum: `priority` у `set_object_rule`, `style`
 у `generate_rules_xml` и `generate_registration_xml`, `preset` у `set_object_rules_flags`,
-`owner` у `handler_interface`, `section` у `kd20_format_reference`. Неизвестное значение
+`owner` у `handler_interface`, `section` у `kd20_format_reference`, `level` у `diagnose_upgrade`,
+`target_kind` у `patch_rule`. Неизвестное значение
 отклоняет проверка схемы до запуска инструмента. `serverInfo.version` в ответе `initialize` —
-версия пакета (0.7.0).
+версия пакета (0.8.0).
 
 ## Ограничения
 
@@ -297,10 +315,10 @@ docker run -d --name 1c_kd20_mcp --init --restart unless-stopped `
 пути вашей машины.
 
 Проверка: `curl http://127.0.0.1:8009/healthz` возвращает
-`{"service":"kd20-mcp","status":"ok","check":"liveness"}`. `Exited (1)` сразу после старта —
+`{"service":"kd20-mcp","status":"ok","check":"liveness","ok":true,"version":"0.8.0","licensed":true}`. `Exited (1)` сразу после старта —
 неподходящий ключ (`docker logs 1c_kd20_mcp` покажет `Invalid LICENSE_KEY`).
 
-Подключение клиента (ключ в `mcp.json` не пишется), клиент образа 0.7.0 видит 77 инструментов (меньше, если часть отключена `KD20_DISABLE_TOOLS`):
+Подключение клиента (ключ в `mcp.json` не пишется), клиент образа 0.8.0 видит 80 инструментов (меньше, если часть отключена `KD20_DISABLE_TOOLS`):
 
 ```json
 {"mcpServers":{"1c-kd20":{"url":"http://127.0.0.1:8009/mcp"}}}
@@ -342,14 +360,16 @@ docker run -d --name 1c_kd20_mcp --init --restart unless-stopped `
 |---|---|---|
 | `LICENSE_KEY` / `LICENSE_KEY_FILE` | лицензионный ключ или файл с ним | обязателен |
 | `KD20_HTTP_PORT`, `KD20_HOST` | порт и адрес HTTP | `8009`, `0.0.0.0` |
-| `KD20_PATH_MAP` | `путь_машины=путь_контейнера;…` | не задано |
+| `KD20_PATH_MAP` | `путь_машины=путь_контейнера;…` (дополняется через `configure_exchange` в `/data/path_map.json`) | не задано |
+| `KD20_CONFIG_FILE` | JSON-файл внешней настройки (`path_map`, `exchanges` или формат DSH `schemaVersion=1`), применяется при старте контейнера и перечитывается по `configure_exchange(config_file=…)` | не задано |
+| `KD20_DOCKER_HOST_ALIAS` | хост машины агента для автоперевода `localhost`/`127.0.0.1` в `configure_exchange` | `host.docker.internal` |
 | `KD20_DATA`, `KD20_OUTPUT`, `KD20_DB` | рабочие данные, файлы правил, поисковый индекс | `/data`, `/data/output`, `/data/kd20.sqlite3` |
 | `KD20_ALLOWED_ROOTS` | где разрешено читать и писать (через `;`) | `/data;/workspace` |
 | `MCP_TRANSPORT` | `http` или `stdio` | `http` |
 | `KD20_SANDBOX_DATA_URL` | сервер данных копии базы (1c-data-mcp, `…/hs/mcp`) для `check_rules_in_1c`, `dump_rules_from_1c`, `exchange_plans_in_1c`, `check_registration_in_1c` (у каждого есть и параметры `data_server_url` и `base` — база из `set_base`); из контейнера база на этой машине — `host.docker.internal` | не задано |
-| `KD20_DISABLE_TOOLS` | какие инструменты не выставлять клиенту: имена и маски через запятую (`ed_*,*_in_1c`), регистр учитывается; маска без совпадений — предупреждение в журнале при запуске | не задано — все инструменты образа (77) |
+| `KD20_DISABLE_TOOLS` | какие инструменты не выставлять клиенту: имена и маски через запятую (`ed_*,*_in_1c`), регистр учитывается; маска без совпадений — предупреждение в журнале при запуске | не задано — все инструменты образа (80) |
 
-`KD20_DISABLE_TOOLS` убирает из контекста модели группы, которые в установке не нужны: `ed_*` — инструменты КД 3 (16), `*_in_1c` — 4 проверки в базе, `*base*,*_exchange*` — 8 инструментов баз и обменов (в их числе `check_base_in_1c`). Отключённый инструмент сервер не регистрирует: его нет в `tools/list`, вызвать его нельзя.
+`KD20_DISABLE_TOOLS` убирает из контекста модели группы, которые в установке не нужны: `ed_*` — инструменты КД 3 (16), `*_in_1c` — 4 проверки в базе, `*base*,*_exchange*` — 9 инструментов баз и обменов (в их числе `check_base_in_1c` и `configure_exchange`). Отключённый инструмент сервер не регистрирует: его нет в `tools/list`, вызвать его нельзя.
 
 Справочники сервера в поисковом индексе обновляются при каждом запуске: заменяются только
 их фрагменты, проиндексированное через `index_kd20_path` остаётся (справочники — формат правил,
