@@ -631,7 +631,7 @@
 - `SPPR_MODEL_DB` — индекс модели проекта (SQLite). По умолчанию `data/model.sqlite3` в каталоге проекта.
 - `SPPR_MODEL_DIR` — корпус модели проекта (файлы Markdown). По умолчанию `data/model` в каталоге проекта.
 
-## Шлюз MCP 1С (опционально)
+## LiteLLM для 1С (опционально)
 
 Переменные комплекта `litellm/` в `MCP_Distr`. Они задаются в файле `.env` рядом с `docker-compose.yml`. Полный список имён без значений — `litellm/env.example`. Секреты в git не добавляются.
 
@@ -717,4 +717,4 @@
 | `VLLM_MODEL` | `vllm-model` | Модель vLLM |
 | `VLLM_API_KEY` | `fake-api-key` | Ключ vLLM |
 
-Установка, сотрудники, модели и HTTPS: [Шлюз MCP 1С](../prodvinutoe-ispolzovanie/shlyuz-litellm.md).
+Установка, сотрудники, модели и HTTPS: [LiteLLM для 1С](../prodvinutoe-ispolzovanie/shlyuz-litellm.md).

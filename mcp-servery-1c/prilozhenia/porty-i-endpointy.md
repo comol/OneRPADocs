@@ -61,7 +61,7 @@ Graph Metadata Search по умолчанию обслуживает `streamable
 
 Если Bolt-порт Neo4j при старте Graph Metadata Search ещё не отвечает, сервер ждёт его до 600 с (одна строка `WARNING` на попытку), а не завершается и не перезапускается Docker'ом. Когда Neo4j возвращается после сбоя, сервер восстанавливается без перезапуска: `/healthz`, `get_object_dossier` и `trace_call_chain` снова отвечают. Отвеченные пробы `/health`, `/healthz`, `/ready`, `/readyz` в access-лог не пишутся. `initialize` сообщает имя `Graph Metadata Search` и ревизию сборки.
 
-## Шлюз MCP 1С (опционально)
+## LiteLLM для 1С (опционально)
 
 Комплект `litellm/` в `MCP_Distr` публикует шлюз только на `127.0.0.1` (порт по умолчанию `4011`, задаётся через `LITELLM_PORT`). Порт PostgreSQL наружу не публикуется.
 
@@ -85,7 +85,7 @@ Graph Metadata Search по умолчанию обслуживает `streamable
 
 Остальные маршруты закрыты белым списком `allowed_routes` и отвечают 403. В наборы попадают только активные серверы. MCP-клиенты передают ключ в заголовке `x-litellm-api-key`.
 
-Установка, ключи сотрудников, HTTPS и расход токенов: [Шлюз MCP 1С](../prodvinutoe-ispolzovanie/shlyuz-litellm.md).
+Установка, ключи сотрудников, HTTPS и расход токенов: [LiteLLM для 1С](../prodvinutoe-ispolzovanie/shlyuz-litellm.md).
 
 ## Полные URL для mcp.json
 
