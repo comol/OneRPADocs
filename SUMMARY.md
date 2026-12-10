@@ -292,6 +292,7 @@
     * [Git в DSH](pi-dsh-1c/dsh/git-panel.md)
     * [Ассистент DSH](pi-dsh-1c/dsh/assistent.md)
     * [Проект, MCP и модели](pi-dsh-1c/dsh/proekt-mcp-modeli.md)
+    * [Подписка Google (Gemini)](pi-dsh-1c/dsh/podpiska-google-gemini.md)
     * [Команды](pi-dsh-1c/dsh/komandy.md)
     * [Проверка, откат и сдача](pi-dsh-1c/dsh/proverka-otkat-sdacha.md)
     * [Автономия](pi-dsh-1c/dsh/avtonomiya.md)
