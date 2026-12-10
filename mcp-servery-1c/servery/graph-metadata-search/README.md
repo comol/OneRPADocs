@@ -166,6 +166,7 @@ MCP нужен там, где неверный ответ дороже токе�
 | `get_event_subscriptions` | Цепочка «источник → подписка на событие → обработчик». С `source_object` (образы от 28.11.2026) подписка попадает в ответ тремя путями, и у ребра-источника это указано в `attributes.source_via`: `direct` — объект назван в источнике подписки; `defined_type` — источник подписки — определяемый тип, в составе которого есть объект (ребро идёт от определяемого типа, `matched_type` — найденный тип, например `ДокументОбъект.ПриемНаРаботу`); `type_set` — источник — все объекты вида (`<v8:TypeSet>cfg:DocumentObject</v8:TypeSet>`, `declared_source: ДокументОбъект`; ребро идёт от самого объекта и не подтверждено документом подписки). `data.sources` считает рёбра по путям. Раньше учитывались только прямые источники: на ЗУП 3.1 у `Документ.ПриемНаРаботу` из 59 подписок находились 16. Одноимённый объект другого вида (подсистема `ПриемНаРаботу`) источником не считается. Строится по уже загруженным данным (`Тип` определяемого типа, `Источник` подписки): переиндексация не нужна. Досье объекта (`sections=['subscriptions']` и `event`) перечисляет подписки так же, с пометкой пути. В каталоге расширений объект, присутствующий в нескольких слоях, разрешается в базовый слой (копии слоёв перечислены в `notes`, адресуются по `node_id`); так же ведут себя `get_access_rights`, `find_predefined_values`, `get_register_writers`, `get_data_links` и `get_report_dcs_lineage` |
 | `find_predefined_values` | Предопределённые элементы объекта с иерархией. `code` выбирает счёт по точному коду, включая субсчёт; у счёта в `attributes` есть `subaccounts` и признаки учёта |
 | `get_register_writers` | Документы, пишущие движения в регистр, и наоборот |
+| `get_metadata_indexes` | Индексы базы данных, объявленные в метаданных: признак индексирования реквизитов, измерений, ресурсов, колонок табличных частей, граф журналов и общих реквизитов, настройки регистров. Поиск по объекту или обратный — по таблице или полю; основная конфигурация и расширения в ответе раздельно |
 | `find_object_referrers` | Обратный индекс: какие объекты обращаются к объекту напрямую из кода — одна запись на объект и вид доступа (`read`, `write`, `create`, `reference`), с числом мест в коде и первыми пятью из них (файл, строка, процедура). `member` оставляет обращения к одному предопределённому |
 | `check_metadata_paths` | Пакетная проверка до 100 путей метаданных: для каждого `present`, `absent` или `unknown` и `reason`, в исходном порядке |
 | `get_data_links` | Ссылочные пути данных в объект и из него |
@@ -181,6 +182,8 @@ MCP нужен там, где неверный ответ дороже токе�
 | Какие пути из списка существуют? | `check_metadata_paths(paths=["Документ.Заказ", "Документ.Заказ.ТабличнаяЧасть.Товары.Реквизит.Количество"])` |
 | Что участвует в проведении заказа? | `get_object_dossier(object_name="Документ.Заказ", event="posting")` |
 | С каких методов читать модуль? | `get_object_dossier(object_name="Документ.Заказ", module="ObjectModule")` |
+| Какие поля документа попадут в индексы СУБД? | `get_metadata_indexes(object_name="Документ.Заказ")` |
+| Где индексируется поле «Контрагент»? | `get_metadata_indexes(field="Контрагент")` |
 
 В обратном поиске `create` — прямой вызов менеджера: у документа `СоздатьДокумент` / `CreateDocument`, у справочника `СоздатьЭлемент`, `СоздатьГруппу`, `CreateItem`, `CreateFolder`. Файл и строка указывают на создание в памяти. `reference` разбирает строковый литерал в `Тип` / `Type`, `ОписаниеТипов` / `TypeDescription` и `ПредопределенноеЗначение` / `PredefinedValue`. У типа имя должно кончаться на `Ссылка`, `Объект`, `Менеджер` (или `Ref`, `Object`, `Manager`). Склейка, комментарий и имя из переменной пропускаются. `member` оставляет одно предопределённое; без него возвращаются и обращения к типу.
 
@@ -191,6 +194,10 @@ MCP нужен там, где неверный ответ дороже токе�
 `event="write"` — обработчики `ПередЗаписью` / `ПриЗаписи` (и английские имена) модулей объекта и набора записей, их перехваты и подписки на эти события. `posting` добавляет `ОбработкаПроведения` и регистры, для которых документ объявлен регистратором. Без `sections` остальные секции досье не возвращаются. `module` или `sections=["reading_order"]` даёт до десяти методов: сначала обработчики записи и проведения, затем по числу вызывающих и вызываемых.
 
 У `resolve_effective_entity(entity_kind="Routine")` поле `execution_flow.order_status`: `declared`, `assumed` (порядок взят из имён выгрузок), `ambiguous` (совпавшие позиции), `unknown_order` (у одного из нескольких слоёв позиция неизвестна), `unknown_annotation`. В трёх последних `steps` пуст. Иначе `Перед` идут от верхнего слоя к нижнему, тело, затем `После` в обратном порядке. `requires_proceed_from` у шага — слои с `&Вместо`, которые должны вызвать `ПродолжитьВызов()`, чтобы этот шаг выполнился. Если `ПродолжитьВызов()` невозможен, цепочка обрывается на этом `&Вместо`.
+
+**Индексы базы данных** (Graph от 10.12.2026). `get_metadata_indexes` показывает, какие поля попадут в индексы СУБД. В `items` — реквизиты, измерения, ресурсы, колонки табличных частей, графы журналов и общие реквизиты с признаком `indexing`: `Index`, `IndexWithAdditionalOrder` или `DontIndex` (русские значения выгрузки приводятся к этим). Поля без индекса попадают в ответ только при `include_unindexed=true`. У измерений есть ещё `main_filter` (основной отбор) и `use_in_totals` (использование в итогах). В `data.register_settings` — настройки регистров: периодичность, режим записи, вид регистра, разделение итогов, итоги по срезам первых и последних, порядок измерений.
+
+`table` и `field` ищут в обратную сторону — по части имени таблицы (`Объект.ТабличнаяЧасть`) или поля. Каждая строка помечена слоем (`layer_role`, `layer_name`), `data.layers` перечисляет основную конфигурацию и каждое расширение отдельно, а `layer` (`base`, `extensions` или имя расширения) сужает ответ. Для одного объекта сервер читает XML-выгрузку Конфигуратора или проект 1C:EDT напрямую. Широкий обратный поиск идёт по графу Neo4j, а если Neo4j недоступен — тоже по выгрузке. Откуда взят ответ, видно по `data.source` (`descriptors` или `graph`).
 
 ### Расширения и сравнение
 
@@ -214,7 +221,7 @@ MCP нужен там, где неверный ответ дороже токе�
 | `get_graph_tool_schema` | JSON Schema, аннотации и пример вызова инструмента. Для одного инструмента (`tool`) — ещё `details`: часть описания, которой нет в `tools/list`, — разделы `Returns:`, примеры, внутреннее устройство служебных инструментов. Описание с такой частью оканчивается строкой `More: get_graph_tool_schema(tool).` (образы от 29.11.2026) |
 | `list_plugins` | Загруженные плагины, их hooks, таблицы, порядок выполнения, ошибки и текущая plugin epoch |
 
-`get_graph_schema`, `get_graph_stats` и `list_graph_indexes` — диагностика оператора: профили `standard` и `analyst` их не публикуют, они есть в профилях `admin` и `read-only` (см. [Профили инструментов](#профили-инструментов)). Заглушки `metadata_report` больше нет ни в одном профиле.
+`get_graph_schema`, `get_graph_stats` и `list_graph_indexes` — диагностика оператора: профили `standard`, `analyst` и `review` их не публикуют, они есть в профилях `admin` и `read-only` (см. [Профили инструментов](#профили-инструментов)). Заглушки `metadata_report` больше нет ни в одном профиле.
 
 ### Обычные формы (профили `standard` и `admin`)
 
@@ -270,10 +277,11 @@ MCP нужен там, где неверный ответ дороже токе�
 
 | Профиль | Поведение |
 |---------|-----------|
-| `standard` (по умолчанию) | 47 инструментов для повседневной работы агента. Не публикуются диагностика оператора `get_graph_schema`, `get_graph_stats`, `list_graph_indexes`, перезагрузка плагинов `reload_plugins` (действие оператора; `list_plugins` остаётся) и инструменты жизненного цикла проекта, которые без нужной настройки не могут выполниться: `register_graph_project` и `delete_graph_project` публикуются только при `GRAPH_SCOPE_ENFORCED=true`, `refresh_graph_project` — при `GRAPH_SCOPE_ENFORCED=true` или `SOURCE_UNIT_MANIFEST_ENABLED=true`. Скрытые инструменты и причину называет `unavailable_tools` в `list_graph_capabilities` |
-| `admin` | Все 54 инструмента, включая диагностику оператора и `register_graph_project`, `refresh_graph_project`, `refresh_extension_layers`, `delete_graph_project`, `reload_plugins`, `unpack_ordinary_form`, `build_ordinary_form` без условий |
-| `read-only` | 47 инструментов: инструменты изменения состояния (`register_graph_project`, `refresh_graph_project`, `refresh_extension_layers`, `delete_graph_project`, `reload_plugins`) и пишущая на диск пара `unpack_ordinary_form` / `build_ordinary_form` не регистрируются — клиент их не видит |
+| `standard` (по умолчанию) | 48 инструментов для повседневной работы агента. Не публикуются диагностика оператора `get_graph_schema`, `get_graph_stats`, `list_graph_indexes`, перезагрузка плагинов `reload_plugins` (действие оператора; `list_plugins` остаётся) и инструменты жизненного цикла проекта, которые без нужной настройки не могут выполниться: `register_graph_project` и `delete_graph_project` публикуются только при `GRAPH_SCOPE_ENFORCED=true`, `refresh_graph_project` — при `GRAPH_SCOPE_ENFORCED=true` или `SOURCE_UNIT_MANIFEST_ENABLED=true`. Скрытые инструменты и причину называет `unavailable_tools` в `list_graph_capabilities` |
+| `admin` | Все 55 инструментов, включая диагностику оператора и `register_graph_project`, `refresh_graph_project`, `refresh_extension_layers`, `delete_graph_project`, `reload_plugins`, `unpack_ordinary_form`, `build_ordinary_form` без условий |
+| `read-only` | 48 инструментов: инструменты изменения состояния (`register_graph_project`, `refresh_graph_project`, `refresh_extension_layers`, `delete_graph_project`, `reload_plugins`) и пишущая на диск пара `unpack_ordinary_form` / `build_ordinary_form` не регистрируются — клиент их не видит |
 | `analyst` | Компактный read-only набор из 14 инструментов для системного/бизнес-аналитика 1С (13 при отключённом `business_search` и `GRAPH_ONLY=false`): `health_graph`, `list_graph_projects`, `list_graph_capabilities`, `get_object_dossier`, `search_metadata`, `search_metadata_by_description`, `business_search`, `get_access_rights`, `get_register_writers`, `get_report_dcs_lineage`, `get_form_structure`, `get_event_subscriptions`, `affected_subgraph`, `compare_base_and_extension`. Не публикует инструменты записи и администрирования, кодеки обычных форм (`unpack_ordinary_form`, `build_ordinary_form`), диагностику оператора и BSL-поиск/граф вызовов (`search_code`, `trace_call_chain`, `find_object_referrers`, `find_test_artifacts`). Снижает размер `tools/list` почти в 3 раза относительно `standard` |
+| `review` (алиас `code-review`) | Компактный read-only набор из 13 инструментов для ревью кода (Graph от 10.12.2026): `health_graph`, `list_graph_projects`, `get_object_dossier`, `get_metadata_indexes`, `search_metadata`, `search_code`, `trace_call_chain`, `affected_subgraph`, `compare_base_and_extension`, `get_register_writers`, `get_event_subscriptions`, `get_access_rights`, `run_graph_cypher_template`. Его хватает, чтобы ответить, что затронет изменение, кто вызывает метод, что меняет расширение, кто пишет в регистр, какие права и индексы у объекта. Инструментов записи и администрирования, кодеков обычных форм, диагностики оператора и `list_plugins` в нём нет; число инструментов от настроек не зависит |
 
 Число инструментов указано для настроек по умолчанию. Если установке нужен прежний набор по умолчанию, задайте `MCP_TOOL_PROFILE=admin`.
 
@@ -317,6 +325,7 @@ MCP нужен там, где неверный ответ дороже токе�
 | `get_event_subscriptions` | `subscription`, `source_object`, `event`, `handler`, `depth` |
 | `find_predefined_values` | `object_name`, `name`, `code`, `is_folder`, `depth` |
 | `get_register_writers` | `register`, `document`, `direction` |
+| `get_metadata_indexes` | `object_name`, `category`, `table`, `field`, `include_unindexed`, `layer` |
 | `find_object_referrers` | `object_name`, `access` (`read` \| `write` \| `create` \| `reference`), `member`, `min_referrers` |
 | `check_metadata_paths` | `paths`, `project_name` |
 | `get_data_links` | `object_name`, `direction`, `usage_type`, `attribute_name`, `depth` |
@@ -392,6 +401,19 @@ Cypher-запрос по тексту модели больше не генер�
 **Возврат**: Результаты шаблонного запроса в конверте контракта. Пустые необязательные поля строк не передаются. Шаблоны `object_attributes`, `object_attribute_properties` и `object_tabular_parts` принимают необязательный `category_name` для выбора категории объекта. `object_attributes` возвращает имя, тип, синоним и комментарий; полный набор свойств доступен через `object_attribute_properties`. Если шаблон `object_tabular_parts` нашёл табличные части, но ни у одной нет колонок, ответ содержит предупреждение `tabular_part_columns_not_indexed`: такое состояние означает незавершённую загрузку, а не доказанное отсутствие колонок. Обновите проект или прочитайте колонки через `get_metadata_details` в CodeMetadataSearchServer. Инвентаризацию аннотаций расширения дают два шаблона (Graph от 01.10.2026). `extension_interceptor_counts` — сколько процедур с каждой аннотацией (`Перед`, `После`, `Вместо`, `ИзменениеИКонтроль`) по слоям. `extension_interceptors` — сами перехватчики: слой, аннотация, перехватываемый метод (`extension_target`), процедура, владелец, тип модуля, файл и строка. Оба принимают необязательный `layer_name` (имя расширения), `extension_interceptors` — ещё и необязательный `extension_mode` в любом написании (`&После`, `после`, `After`). Аннотации есть у процедур слоёв расширения (режим каталога расширений и `EXTENSION_NAME`).
 
 > Список доступных шаблонов и их параметры возвращает `get_metadata_prompt`.
+
+**Агрегатные шаблоны** (Graph от 10.12.2026) отвечают на вопросы «сколько и у каких объектов». Шаблон `web_service_operations` того же выпуска перечисляет веб-сервисы (SOAP) и их операции.
+
+| Шаблон | Что возвращает | Необязательный аргумент |
+|--------|----------------|-------------------------|
+| `routine_counts_by_object` | Число процедур и функций у каждого объекта: всего и экспортных | `owner_pattern` — часть имени объекта-владельца модулей |
+| `attribute_counts_by_object` | Число реквизитов у каждого объекта: всего и индексируемых | `category_name` |
+| `most_called_routines` | Самые вызываемые процедуры и функции: сколько у каждой уникальных вызывающих (`CALLS`) | `owner_name` — объект-владелец вызываемых процедур |
+| `most_referenced_objects` | Объекты метаданных, на которые ссылается больше всего других объектов (`USED_IN`) | `category_name` — категория целевого объекта |
+| `register_writer_counts` | Сколько документов-регистраторов пишет в каждый регистр (`DO_MOVEMENTS_IN`) | `category_name` — категория регистра |
+| `web_service_operations` | Веб-сервисы (SOAP) и их операции: пространство имён, имя операции, процедура-обработчик, тип возвращаемого значения, параметры с типом и направлением передачи | `service_name` — часть имени веб-сервиса |
+
+`category_name` принимает категорию в любом написании: `Документы`, `Справочник`, `InformationRegister`.
 
 ### find_objects_using_object
 
@@ -725,6 +747,15 @@ JSON-схеме MCP (`tools/list`) как enum. Регистр букв и пр�
 | `list_http_services` | — | Все HTTP-сервисы конфигурации |
 | `list_url_templates_of_service` | `service_name` | Шаблоны URL указанного HTTP-сервиса |
 | `list_url_methods_of_template` | `service_name`, `template_name` | Методы (GET, POST, ...) указанного шаблона |
+
+#### Веб-сервисы (SOAP)
+
+| Операция | Параметры | Описание |
+|----------|-----------|----------|
+| `list_web_services` | — | Все веб-сервисы (SOAP) конфигурации и их пространства имён |
+| `list_web_service_operations` | `service_name` | Операции веб-сервиса: процедура-обработчик, тип возвращаемого значения, имена параметров |
+
+Операции веб-сервисов (`WebServiceOperation`) и их параметры (`WebServiceParameter`) Graph разбирает из отчёта конфигурации (`Report.txt`), XML-выгрузки Конфигуратора и проекта 1C:EDT, начиная с образа от 10.12.2026. Отдельного дочитывания при старте нет: узлы появляются, когда веб-сервис индексируется новым образом, поэтому в графе, собранном раньше, операций нет до переиндексации.
 
 #### Подписки на события
 

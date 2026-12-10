@@ -64,6 +64,8 @@ New-Item -ItemType Directory -Force -Path @(
 |------|----------|
 | **UrlTemplate** | Шаблон URL HTTP-сервиса |
 | **UrlMethod** | Метод URL-шаблона (GET, POST, ...) |
+| **WebServiceOperation** | Операция веб-сервиса (SOAP): процедура-обработчик, тип возвращаемого значения |
+| **WebServiceParameter** | Параметр операции веб-сервиса: тип значения, направление передачи |
 | **Characteristic** | Характеристика плана видов характеристик |
 | **JournalGraph** | Граф журнала документов |
 | **AccountingFlag** | Признак учёта плана счетов |
@@ -113,6 +115,8 @@ New-Item -ItemType Directory -Force -Path @(
 | `HAS_LAYOUT` | MetadataObject → Layout |
 | `HAS_URL_TEMPLATE` | MetadataObject (HTTP-сервис) → UrlTemplate |
 | `HAS_URL_METHOD` | UrlTemplate → UrlMethod |
+| `HAS_OPERATION` | MetadataObject (веб-сервис) → WebServiceOperation |
+| `HAS_PARAMETER` | WebServiceOperation → WebServiceParameter |
 | `HAS_CHARACTERISTIC` | MetadataObject → Characteristic |
 | `HAS_GRAPH` | MetadataObject → JournalGraph |
 | `HAS_ACCOUNTING_FLAG` | MetadataObject → AccountingFlag |
