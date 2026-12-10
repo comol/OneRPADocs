@@ -239,4 +239,4 @@ docker run -d -p 8007:8007 `
 
 Каталог `/app/plugins` включён по умолчанию. Полный справочник находится в `/app/MCP_1copilot/plugin_api.py`; доступны `on_startup`, `on_request`, `on_upstream_call`, `on_result` и таблица `TOOL_PRESETS`. Интроспекция и атомарная перезагрузка — `GET /plugins` и `POST /plugins/reload`. Все хуки call-scoped: индекса и derived-state у сервера нет.
 
-Подробно: [Система плагинов](../../sistema-pluginov/) и [справочник 1CCodeChecker](../../sistema-pluginov/spravochnik-hukov.md#1ccodechecker).
+Подробно: [Система плагинов](../../sistema-pluginov/) и [справочник 1CCodeChecker](../../sistema-pluginov/spravochnik-hukov.md#id-1ccodechecker).

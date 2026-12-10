@@ -81,7 +81,7 @@
 
 Подробное описание каждого инструмента — в разделе [Инструменты](instrumenty.md).
 
-Пять инструментов с кодом принимают `files`: сервер читает до 20 файлов из смонтированных read-only корней `ONEC_AI_WORKSPACE_ROOTS`, возвращает их SHA-256 в `sources` и не записывает workspace. Это надёжнее передачи большого модуля inline. Абсолютный путь с машины клиента разрешается только через явный `ONEC_AI_WORKSPACE_PATH_MAP`; относительный путь читается от объявленного корня. См. [Инструменты](instrumenty.md#чтение-исходников-из-workspace) и [Установку](ustanovka.md#с-чтением-исходников-из-workspace).
+Пять инструментов с кодом принимают `files`: сервер читает до 20 файлов из смонтированных read-only корней `ONEC_AI_WORKSPACE_ROOTS`, возвращает их SHA-256 в `sources` и не записывает workspace. Это надёжнее передачи большого модуля inline. Абсолютный путь с машины клиента разрешается только через явный `ONEC_AI_WORKSPACE_PATH_MAP`; относительный путь читается от объявленного корня. См. [Инструменты](instrumenty.md#chtenie-iskhodnikov-iz-workspace) и [Установку](ustanovka.md#s-chteniem-iskhodnikov-iz-workspace).
 
 `ONEC_AI_WORKSPACE_PATH_MAP` проверен непосредственно в опубликованном образе `light`.
 
@@ -190,4 +190,4 @@ Invoke-RestMethod -Uri "http://localhost:8007/plugins"
 Invoke-RestMethod -Method Post -Uri "http://localhost:8007/plugins/reload"
 ```
 
-Подробнее: [Система плагинов](../../sistema-pluginov/) и [справочник хуков 1CCodeChecker](../../sistema-pluginov/spravochnik-hukov.md#1ccodechecker).
+Подробнее: [Система плагинов](../../sistema-pluginov/) и [справочник хуков 1CCodeChecker](../../sistema-pluginov/spravochnik-hukov.md#id-1ccodechecker).

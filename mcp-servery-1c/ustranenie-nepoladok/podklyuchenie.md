@@ -227,7 +227,7 @@ docker logs --tail 50 <container_name>
 -e SESSION_IDLE_TTL=28800
 ```
 
-Значения по умолчанию и имена переменных всех серверов — в разделе [Сессии MCP и ответ 404](../prilozhenia/porty-i-endpointy.md#сессии-mcp-и-ответ-404-на-долгой-работе).
+Значения по умолчанию и имена переменных всех серверов — в разделе [Сессии MCP и ответ 404](../prilozhenia/porty-i-endpointy.md#sessii-mcp-i-otvet-404-na-dolgoi-rabote).
 
 ## Включение SSE транспорта
 

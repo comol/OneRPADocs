@@ -114,6 +114,6 @@
 - `onec_com_execute` — вызов через COM, когда backend именно `com`
 - `local_extension` — локальные навыки и плагины
 - `subagent`, `subagent_fork`, `workflow` — делегирование
-- `list_peer_agents`, `send_agent_message`, `check_delivery` — сообщение независимому чату того же DSH. См. [Сообщения между чатами](avtonomiya.md#сообщения-между-чатами)
+- `list_peer_agents`, `send_agent_message`, `check_delivery` — сообщение независимому чату того же DSH. См. [Сообщения между чатами](avtonomiya.md#soobsheniya-mezhdu-chatami)
 
 `onec_safe_db_mutation` в beta не регистрируется. Отдельного безопасного «измени базу без подтверждения» нет.
