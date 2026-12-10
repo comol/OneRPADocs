@@ -198,6 +198,8 @@
 | `EMBEDDING_MEMORY_BUDGET_MB` | Бюджет памяти локальной embedding-модели | `4096` |
 | `EMBEDDING_MEMORY_BUDGET_MODE` | `refuse`, `warn` или `off` | `refuse` |
 | `EMBEDDING_IDLE_UNLOAD_SECONDS` | Секунд бездействия до выгрузки локальной модели эмбеддингов из ОЗУ (перезагружается автоматически при следующем обращении); `0` выключает. На отпечаток индекса не влияет | `600` |
+| `EMBEDDING_VECTOR_CACHE` | Кэш векторов по хешу текста фрагмента (с 10.12.2026): вектор неизменённого фрагмента берётся из кэша, а не считается моделью заново — при правке модуля, обновлении релиза, смене каталога выгрузки, `reindex(force=true)`. В кэше только хеши и векторы, текста 1С нет. `false` выключает. На отпечаток индекса не влияет | `true` |
+| `EMBEDDING_VECTOR_CACHE_PATH` | Путь к SQLite-файлу кэша векторов. На отпечаток индекса не влияет | `<VECTOR_DB_PATH>/embedding_cache.sqlite3` |
 | `VECTOR_PROFILE` | Профиль zvec: `fast_index`, `balanced`, `memory_saver`, `quality` | `fast_index` |
 | `VECTOR_OPTIMIZE_ENABLED` | Разрешить оптимизацию zvec | `true` |
 | `VECTOR_IPC_RECOVERY_SEGMENT_DOCS` | Максимум документов в сегменте новой коллекции при восстановлении после ошибки `invalid_ipc_frame`. Допустимо от 1 000 до 10 000 000. | `10000` |
@@ -296,6 +298,8 @@
 | `EMBEDDING_MODEL` | Модель API эмбеддингов | `qwen/qwen3-embedding-8b` |
 | `LOCAL_EMBEDDING_MODEL` | Резервная локальная CPU-модель. Совместимый алиас — `OFFLINE_EMBEDDING_MODEL` | `intfloat/multilingual-e5-small` |
 | `EMBEDDING_IDLE_UNLOAD_SECONDS` | Секунд бездействия до выгрузки локальной модели эмбеддингов из ОЗУ (перезагружается автоматически при следующем обращении); `0` выключает | `600` |
+| `EMBEDDING_VECTOR_CACHE` | Кэш векторов по хешу текста фрагмента (с 10.12.2026): вектор неизменённого текста берётся из кэша — при обновлении объектов, бизнес-описаний и модулей, переходе на новый релиз, полной пересборке графа. В кэше только хеши и векторы, текста 1С нет. `false` выключает | `true` |
+| `EMBEDDING_VECTOR_CACHE_PATH` | Путь к SQLite-файлу кэша векторов | `/app/data/embedding_cache.sqlite3` |
 | `ENABLE_CODE_SEARCH` | Поиск по BSL-коду | `true` |
 | `ENABLE_BUSINESS_SEARCH` | Семантический поиск по бизнес-описаниям | `true` |
 | `CALCULATE_BUSINESS_INFO` | Использовать бизнес-описания: генерировать LLM и подтягивать `business_info.html` рядом с объектом | `false` |

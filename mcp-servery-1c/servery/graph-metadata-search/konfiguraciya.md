@@ -84,10 +84,33 @@ MATCH (m:IndexingMarker {name: 'metadata_load', project_name: $project}) DETACH 
 | `EMBEDDING_MAX_TOKENS` | Максимальное количество токенов на один текст при генерации эмбеддингов. Определяется автоматически по модели, но можно переопределить | *(авто)* |
 | `EMBEDDING_CHUNK_TARGET_TOKENS` | Целевой размер чанка при разбивке длинных текстов | *(авто)* |
 | `EMBEDDING_CHUNK_OVERLAP_TOKENS` | Перекрытие чанков при разбивке длинных текстов | *(авто)* |
+| `EMBEDDING_VECTOR_CACHE` | Кэш векторов по хешу текста фрагмента (см. [Кэш векторов](#кэш-векторов-по-хешу-фрагмента)); `false` — все векторы считает модель | `true` |
+| `EMBEDDING_VECTOR_CACHE_PATH` | Путь к SQLite-файлу кэша векторов | `/app/data/embedding_cache.sqlite3` |
 
 {% hint style="warning" %}
 Структурная транзакция ставит свойству `form_xml_structure_state` значение `pending`, а после сохранения reference evidence — `complete`. Resume пропускает только завершённые формы. Если evidence не сохранился, счётчик `left recoverable` показывает оставшиеся `pending`: следующий прогон перепишет именно их. Частичная структура при ошибке записи удаляется, чтобы следующий прогон не продолжил поверх неполных данных.
 {% endhint %}
+
+#### Кэш векторов по хешу фрагмента
+
+С образа от 10.12.2026 Graph помнит векторы уже посчитанных текстов: описаний объектов, бизнес-описаний, модулей и процедур. Ключ записи — провайдер и модель эмбеддингов, размерность, профиль нарезки и SHA-256 текста. Если такой текст уже встречался, вектор берётся из кэша, и в API или локальную модель уходят только новые и изменённые тексты. Кэш срабатывает при обновлении объектов и модулей, переходе на новый релиз конфигурации, полной пересборке графа и в нескольких проектах на одном томе `/app/data`. Перед обновлением узла сервер копирует векторы его текущих фрагментов из Neo4j в кэш, поэтому и граф, построенный образом без кэша, не пересчитывает неизменённые фрагменты.
+
+Векторы модели API и резервной локальной модели хранятся раздельно и друг друга не подменяют. После смены модели (`RESET_DATABASE=true`) записи прежней модели не подходят и остаются в файле.
+
+Файл — `/app/data/embedding_cache.sqlite3`, путь меняет `EMBEDDING_VECTOR_CACHE_PATH`; выключить кэш — `EMBEDDING_VECTOR_CACHE=false`. В файле только хеши, векторы в `float32` и контрольные суммы, текста 1С нет. Если файл не открылся, в журнале появляется предупреждение `Could not open embedding vector cache`, и индексация идёт без кэша. Сам кэш не чистится; удалять файл (вместе с `-wal` и `-shm`) можно только при остановленном контейнере, после этого векторы посчитаются заново.
+
+Снапшот кэша для другой машины компании — только хеши и векторы, без кода 1С:
+
+```bash
+docker exec -w /app 1c_graph_metadata python -c "from embedding_cache import _cli; raise SystemExit(_cli())" export --cache /app/data/embedding_cache.sqlite3 --out /tmp/vector-cache-snapshot.sqlite3
+docker cp 1c_graph_metadata:/tmp/vector-cache-snapshot.sqlite3 .
+
+# на другой машине
+docker cp vector-cache-snapshot.sqlite3 1c_graph_metadata:/tmp/
+docker exec -w /app 1c_graph_metadata python -c "from embedding_cache import _cli; raise SystemExit(_cli())" import --cache /app/data/embedding_cache.sqlite3 --in /tmp/vector-cache-snapshot.sqlite3
+```
+
+Число записей показывает `stats --cache /app/data/embedding_cache.sqlite3`. Ответы команд и ключ `--contract` такие же, как у CodeMetadataSearchServer: см. [Снапшот кэша](../code-metadata-search/konfiguraciya.md#снапшот-кэша-экспорт-и-импорт).
 
 ### Embedding модели
 
@@ -535,7 +558,7 @@ docker run --rm -v "E:/plugins/mcp_graph/10-facts.py:/tmp/my_plugin.py" `
 | Хост | Контейнер | Назначение |
 |------|-----------|------------|
 | `E:/1C_Export/Files` | `/app/code:ro` | Designer XML или проект 1C:EDT, только чтение |
-| `E:/bases/mcp_graph/app` | `/app/data` | Служебное состояние Graph Metadata Search |
+| `E:/bases/mcp_graph/app` | `/app/data` | Служебное состояние Graph Metadata Search, в том числе кэш векторов `embedding_cache.sqlite3` |
 
 ### Neo4j
 
