@@ -86,6 +86,10 @@ New-Item -ItemType Directory -Force -Path @(
 | **FormEvent** | Событие формы или элемента | `LOAD_FORMS_FROM_XML=true` |
 | **FormAttribute** | Реквизит формы | `LOAD_FORMS_FROM_XML=true` |
 
+{% hint style="info" %}
+Узлы `FormControl`, `FormEvent` и `FormAttribute` строятся по XML-раскладке управляемой формы (`Ext/Form.xml`, в проекте EDT — `Form.form`). Обычную форму Конфигуратор выгружает в двоичный `Forms/<Имя>/Ext/Form.bin`, и при индексации он не читается. Поэтому для таких форм в графе нет ни `FormControl`, ни узлов обычной формы `OrdinaryFormControl`: `LOAD_ORDINARY_FORMS` разбирает только обычные формы в XML-виде. От обычной формы в графе остаются узел `Form` из метаданных и её модуль, если рядом с `Form.bin` лежит распакованный `.bsl`. Прочитать раскладку и модуль такой формы и собрать её обратно можно инструментами `unpack_ordinary_form` и `build_ordinary_form`, см. раздел «Обычные формы» в [README](README.md).
+{% endhint %}
+
 #### Системные узлы
 
 | Узел | Описание |
