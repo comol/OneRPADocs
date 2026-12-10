@@ -63,7 +63,7 @@ TemplatesSearchServer предоставляет ИИ библиотеку го�
 Пагинация `list_templates`, проектная память, защищённые изменяющие инструменты и служебный plugin surface опубликованы в текущих образах; сверяйтесь с `tools/list`. Вызов `plugin_reload` меняет активное поведение процесса и допустим только по явному поручению оператора.
 {% endhint %}
 
-`initialize` сообщает имя сервера `template-search-mcp` и в `serverInfo.version` — имя выпуска из `release-manifest.json` (вне выпущенного образа — `dev`). Аннотации MCP: `templatesearch`, `list_templates`, `get_template`, `recall`, `plugin_state` — `readOnlyHint: true`, `openWorldHint: false`; `remember` — `readOnlyHint: false`, `destructiveHint: false`.
+`initialize` сообщает имя сервера `template-search-mcp` и в `serverInfo.version` — имя выпуска из `release-manifest.json` (вне выпущенного образа — `dev`). Аннотации MCP: `templatesearch`, `list_templates`, `get_template`, `recall`, `plugin_state` — `readOnlyHint: true`, `openWorldHint: false`; `remember` — `readOnlyHint: false`, `destructiveHint: false`. С выпуска 10.12.2026 у `templatesearch`, `get_template` и `recall` в `tools/list` есть пометка `_meta` `{"anthropic/alwaysLoad": true}`: клиент с отложенной загрузкой инструментов (например, Claude Code с поиском инструментов) не откладывает их и сразу передаёт модели описание. Клиенты, которые не знают этой пометки, её пропускают.
 
 Отказ — выход за границы параметра, непройденная проверка, запись, которая не сохранилась, — приходит клиенту как ошибка инструмента (`isError: true`) с тем же JSON, что и раньше. Пустой ответ `templatesearch` или `recall`, пустая база и `get_template` с несуществующим ID остаются успешными ответами.
 

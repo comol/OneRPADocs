@@ -19,7 +19,7 @@ SSLSearchServer предоставляет ИИ доступ к справке �
 | `vector_store_state` | Состояние векторного хранилища: рантайм zvec, обслуживающее поколение, запись манифеста и итог последней миграции |
 | `session_state` | Границы и счётчики HTTP-сессий сервера |
 
-Аннотации MCP: `ssl_search` и четыре инструмента `*_state` — `readOnlyHint: true`, `openWorldHint: false`; `plugin_reload` — `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: false`, `openWorldHint: false`. `initialize` сообщает имя `SSLSearchServer` и в `serverInfo.version` — ревизию сборки (коммит, из которого собран образ; без неё — `dev`).
+Аннотации MCP: `ssl_search` и четыре инструмента `*_state` — `readOnlyHint: true`, `openWorldHint: false`; `plugin_reload` — `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: false`, `openWorldHint: false`. `initialize` сообщает имя `SSLSearchServer` и в `serverInfo.version` — ревизию сборки (коммит, из которого собран образ; без неё — `dev`). С выпуска 10.12.2026 у `ssl_search` в `tools/list` есть пометка `_meta` `{"anthropic/alwaysLoad": true}`: клиент с отложенной загрузкой инструментов (например, Claude Code с поиском инструментов) не откладывает его и сразу передаёт модели описание. Клиенты, которые не знают этой пометки, её пропускают.
 
 {% hint style="warning" %}
 Расширенная сигнатура `ssl_search` (`limit`, `min_score`, `database`, `detail`, `cursor`, `doc_id`) и пять служебных инструментов опубликованы в текущих образах. Перед автоматическим использованием сверяйтесь с `tools/list` текущего подключения. `plugin_reload` меняет активное поведение процесса: агент вызывает его только по явному поручению оператора, а не как часть обычного поиска.

@@ -22,7 +22,7 @@ SyntaxCheckServer проверяет код 1С на синтаксически�
 | `plugin_state` | Состояние загруженных плагинов, hooks, таблиц и ошибок |
 | `plugin_reload` | Атомарно перечитать каталог плагинов без перезапуска сервера |
 
-У каждого инструмента есть заголовок и аннотации MCP. `syntaxcheck` (Check BSL code), `syntaxcheck_file` (Check a BSL file), `plugin_state` (Plugin state) — `readOnlyHint: true`, `openWorldHint: false`. `plugin_reload` (Reload plugins) — `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: false`, `openWorldHint: false`. `initialize` сообщает `serverInfo.name` = `BslSyntaxChecker` и `serverInfo.version` — версию выпуска образа, например `1.1.25-20261111.amd64`.
+У каждого инструмента есть заголовок и аннотации MCP. `syntaxcheck` (Check BSL code), `syntaxcheck_file` (Check a BSL file), `plugin_state` (Plugin state) — `readOnlyHint: true`, `openWorldHint: false`. `plugin_reload` (Reload plugins) — `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: false`, `openWorldHint: false`. `initialize` сообщает `serverInfo.name` = `BslSyntaxChecker` и `serverInfo.version` — версию выпуска образа, например `1.1.25-20261111.amd64`. С выпуска 10.12.2026 у `syntaxcheck`, `syntaxcheck_file` и `plugin_state` в `tools/list` есть пометка `_meta` `{"anthropic/alwaysLoad": true}`: клиент с отложенной загрузкой инструментов (например, Claude Code с поиском инструментов) не откладывает их и сразу передаёт модели описание. Клиенты, которые не знают этой пометки, её пропускают.
 
 ### syntaxcheck
 
