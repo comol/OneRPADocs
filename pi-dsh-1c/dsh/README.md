@@ -28,6 +28,8 @@
 - [Интерфейс и пресеты](interfejs-i-presety.md)
 - [Git в DSH](git-panel.md)
 - [Ассистент DSH](assistent.md)
+- [Подключить модель или подписку](../modeli-i-podpiski.md#gde-podklyuchat)
+- [Проверить, что окружение работает](dopolnitelnye-vozmozhnosti.md#proverka-okruzheniya)
 - [Проект, MCP и модели](proekt-mcp-modeli.md)
 - [Команды](komandy.md)
 - [Проверка, откат и сдача](proverka-otkat-sdacha.md)
