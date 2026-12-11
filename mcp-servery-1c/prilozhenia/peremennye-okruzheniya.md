@@ -70,7 +70,7 @@
 | `BATCH_BACKOFF_MAX` | Максимальная пауза между повторами пакета, секунды | `60.0` | Graph, CodeMetadata |
 | `REINDEX_INTERVAL_SEC` | Интервал автоматической инкрементальной индексации (секунды); `0` — отключить | `3600` | CodeMetadata |
 | `REINDEX_INTERVAL_HOURS` | Алиас интервала в часах; `REINDEX_INTERVAL_SEC` имеет приоритет | *(не задано)* | CodeMetadata |
-| `ENABLE_RERANKER` | Нейронный реранкер (cross-encoder): `auto` — включён, режим по окружению; `false` — только BM25 (до 10.12.2026 по умолчанию `false`) | `auto` | CodeMetadata |
+| `ENABLE_RERANKER` | Нейронный реранкер (cross-encoder): `auto` — только облачный `/rerank` API, если задан адрес API, иначе только BM25; `local` — локальная CPU-модель (образы `latest` и `arm64`); `true` — API, а без него локальная модель (совместимость); `false` — только BM25. До COM-5806 (вечер 10.12.2026) `auto` без API включал локальную модель, до 10.12.2026 по умолчанию было `false` | `auto` | CodeMetadata, Graph |
 | `RERANKER_MODEL` | Модель реранкера | *(авто)* | CodeMetadata |
 | `RERANKER_TOP_K` | Макс. кандидатов для реранкера | `20` | CodeMetadata |
 
@@ -192,7 +192,7 @@
 | `BATCH_BACKOFF_MAX` | Максимальная пауза между попытками, секунды | `60.0` |
 | `EMBEDDING_API_TIMEOUT` | Секунд ожидания ответа на один запрос к OpenAI-совместимому API эмбеддингов (с 01.10.2026, вечер). Повторов внутри клиента нет — повторяет сервер по `BATCH_MAX_RETRIES` | `600` |
 | `EMBEDDING_QUERY_TIMEOUT` | Секунд ожидания эмбеддинга поискового запроса, не больше `EMBEDDING_API_TIMEOUT`. Запрос повторяется один раз, затем поиск отвечает полнотекстовой стадией | `10` |
-| `ENABLE_RERANKER` | Нейронный реранкер (cross-encoder): `auto` — включён, режим по окружению; `false` — только BM25 (до 10.12.2026 по умолчанию `false`) | `auto` |
+| `ENABLE_RERANKER` | Нейронный реранкер (cross-encoder): `auto` — только облачный `/rerank` API, если задан адрес API, иначе только BM25; `local` — локальная CPU-модель (образы `latest` и `arm64`); `true` — API, а без него локальная модель (совместимость); `false` — только BM25. До COM-5806 (вечер 10.12.2026) `auto` без API включал локальную модель, до 10.12.2026 по умолчанию было `false` | `auto` |
 | `RERANKER_MODEL` | Модель реранкера | *(авто)* |
 | `RERANKER_TOP_K` | Макс. кандидатов для реранкера | `20` |
 | `EMBEDDING_PROVIDER` | Явный выбор `remote` или `local` | *(авто)* |
@@ -304,6 +304,10 @@
 | `EMBEDDING_IDLE_UNLOAD_SECONDS` | Секунд бездействия до выгрузки локальной модели эмбеддингов из ОЗУ (перезагружается автоматически при следующем обращении); `0` выключает | `600` |
 | `EMBEDDING_VECTOR_CACHE` | Кэш векторов по хешу текста фрагмента (с 10.12.2026): вектор неизменённого текста берётся из кэша — при обновлении объектов, бизнес-описаний и модулей, переходе на новый релиз, полной пересборке графа. В кэше только хеши и векторы, текста 1С нет. `false` выключает | `true` |
 | `EMBEDDING_VECTOR_CACHE_PATH` | Путь к SQLite-файлу кэша векторов | `/app/data/embedding_cache.sqlite3` |
+| `ENABLE_RERANKER` | Реранкер (cross-encoder) после слияния маршрутов поиска: `auto` — только облачный `/rerank` API, если задан API (`RERANKER_API_BASE` или `EMBEDDING_API_BASE` с ключом), иначе реранкер выключен; `local` — локальная CPU-модель `LOCAL_RERANKER_MODEL` (образы `latest` и `arm64`), настройки API не учитываются; `true` — API, а без API или без `/rerank` — локальная модель (совместимость); `false` — выключен. С COM-5806 (вечер 10.12.2026) `auto` больше не включает локальную модель сам | `auto` |
+| `RERANKER_API_BASE` / `RERANKER_API_KEY` | Отдельный адрес и ключ API для `/rerank`; если не заданы, берутся адрес и ключ API эмбеддингов | — |
+| `RERANKER_MODEL` | Модель внешнего `/rerank` API | `cohere/rerank-v3.5` |
+| `LOCAL_RERANKER_MODEL` | Локальная модель реранкера при `ENABLE_RERANKER=local` или `true` | `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` |
 | `ENABLE_CODE_SEARCH` | Поиск по BSL-коду | `true` |
 | `ENABLE_BUSINESS_SEARCH` | Семантический поиск по бизнес-описаниям | `true` |
 | `CALCULATE_BUSINESS_INFO` | Использовать бизнес-описания: генерировать LLM и подтягивать `business_info.html` рядом с объектом | `false` |
