@@ -134,6 +134,31 @@ docker exec -w /app 1c_graph_metadata python -c "from embedding_cache import _cl
 
 Старые имена `OPENAI_EMBEDDING_API_BASE`, `OPENAI_EMBEDDING_API_KEY` и `OPENAI_EMBEDDING_MODEL` остаются совместимыми алиасами.
 
+#### Режим без модели эмбеддингов
+
+Без модели эмбеддингов сервер ищет по графу и полнотекстовым индексам Neo4j. Векторы не строятся, модель и API эмбеддингов не вызываются, `search_metadata` работает без LLM и без `OPENAI_API_KEY`.
+
+| Как включить | Где действует |
+|---|---|
+| `EMBEDDING_MODEL=none` (регистр не важен) | Любой вариант образа |
+| Не задавать ни `EMBEDDING_MODEL`, ни `EMBEDDING_API_BASE` (и алиасов `OPENAI_EMBEDDING_MODEL`, `OPENAI_EMBEDDING_API_BASE`); пустое значение считается отсутствующим | Только `light`. В `latest` и `arm64` без этих переменных работает встроенная модель |
+
+Через поставляемый `docker-compose.yml` второй способ не срабатывает: compose подставляет `${EMBEDDING_MODEL:-qwen/qwen3-embedding-8b}` и адрес API по умолчанию, а `:-` заменяет и пустое значение. Поэтому режим включают строкой `EMBEDDING_MODEL=none` в `.env` рядом с compose — её читает только Graph. Строка действует при любом `GRAPH_ONLY`: в graph-only режиме векторы и так не строятся, а `none` дополнительно переводит `search_metadata` на структурный поиск без LLM. Проверка: `docker exec 1c_graph_metadata printenv EMBEDDING_MODEL` выводит `none`.
+
+| Инструмент | Как ищет без модели |
+|---|---|
+| `search_metadata` | По именам и описаниям объектов через полнотекстовый индекс Neo4j; LLM не вызывается |
+| `search_code` | Всегда полнотекстовый (`fulltext`), даже если запрошен `semantic` |
+| `search_metadata_by_description` | Только полнотекстовый, без векторной части |
+
+Смыслового поиска нет: перефразированный запрос найдёт объект, только если слова совпадают с именем или описанием. Бизнес-поиск по векторам и реранкер в этом режиме не работают, навигация по графу работает как обычно. В `warnings` ответов `search_metadata`, `search_code` и `search_metadata_by_description` появляется пометка:
+
+```text
+смысловой поиск выключен: модель эмбеддингов не задана; как включить — EMBEDDING_MODEL / EMBEDDING_API_BASE
+```
+
+Чтобы включить внешнюю модель, уберите `EMBEDDING_MODEL=none`, задайте `GRAPH_ONLY=false`, `EMBEDDING_API_BASE`, `EMBEDDING_API_KEY`, `EMBEDDING_MODEL` и пересоздайте контейнер.
+
 ### Шаблонный режим
 
 | Переменная | Описание | По умолчанию |
