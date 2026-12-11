@@ -71,8 +71,8 @@
 | `REINDEX_INTERVAL_SEC` | Интервал автоматической инкрементальной индексации (секунды); `0` — отключить | `3600` | CodeMetadata |
 | `REINDEX_INTERVAL_HOURS` | Алиас интервала в часах; `REINDEX_INTERVAL_SEC` имеет приоритет | *(не задано)* | CodeMetadata |
 | `ENABLE_RERANKER` | Нейронный реранкер (cross-encoder): `auto` — только облачный `/rerank` API, если задан адрес API и провайдер поддерживает `/rerank`, иначе только BM25 без загрузки локальной модели; `local` — локальная CPU-модель (образы `latest` и `arm64`); `true` — API, а без него локальная модель (совместимость); `false` — только BM25. До COM-5806 (вечер 10.12.2026) `auto` без API включал локальную модель, до 10.12.2026 по умолчанию было `false` | `auto` | CodeMetadata, Graph |
-| `RERANKER_MODEL` | Явно задаёт модель. В предстоящем выпуске COM-6473 оба сервера по умолчанию используют `mongodb/rerank-3`, если адрес реранкера ведёт на OpenRouter. Для других провайдеров см. настройки [Code](../servery/code-metadata-search/konfiguraciya.md) и [Graph](../servery/graph-metadata-search/konfiguraciya.md) | *(авто)* | CodeMetadata, Graph |
-| `RERANKER_TOP_K` | Сколько первых кандидатов передать реранкеру | `20`. В предстоящем выпуске COM-6473 для `mongodb/rerank-3` на OpenRouter — `10` | CodeMetadata |
+| `RERANKER_MODEL` | Явно задаёт модель. Оба сервера по умолчанию используют `mongodb/rerank-3`, если адрес реранкера ведёт на OpenRouter. Для других провайдеров см. настройки [Code](../servery/code-metadata-search/konfiguraciya.md) и [Graph](../servery/graph-metadata-search/konfiguraciya.md) | *(авто)* | CodeMetadata, Graph |
+| `RERANKER_TOP_K` | Сколько первых кандидатов передать реранкеру | `10` для `mongodb/rerank-3` на OpenRouter, в остальных случаях — `20` | CodeMetadata |
 
 ## Переменные по серверам
 
@@ -193,8 +193,8 @@
 | `EMBEDDING_API_TIMEOUT` | Секунд ожидания ответа на один запрос к OpenAI-совместимому API эмбеддингов (с 01.10.2026, вечер). Повторов внутри клиента нет — повторяет сервер по `BATCH_MAX_RETRIES` | `600` |
 | `EMBEDDING_QUERY_TIMEOUT` | Секунд ожидания эмбеддинга поискового запроса, не больше `EMBEDDING_API_TIMEOUT`. Запрос повторяется один раз, затем поиск отвечает полнотекстовой стадией | `10` |
 | `ENABLE_RERANKER` | Нейронный реранкер (cross-encoder): `auto` — только облачный `/rerank` API, если задан адрес API и провайдер поддерживает `/rerank`, иначе только BM25 без загрузки локальной модели; `local` — локальная CPU-модель (образы `latest` и `arm64`); `true` — API, а без него локальная модель (совместимость); `false` — только BM25. До COM-5806 (вечер 10.12.2026) `auto` без API включал локальную модель, до 10.12.2026 по умолчанию было `false` | `auto` |
-| `RERANKER_MODEL` | Явно задаёт модель. Провайдера определяет адрес API реранкера, в том числе отдельный `RERANKER_API_BASE` | В предстоящем выпуске COM-6473 на OpenRouter — `mongodb/rerank-3`. У других провайдеров — реранкер из профиля эмбеддингов или `Qwen/Qwen3-Reranker-8B`, если в профиле нет реранкера. Локально — `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` |
-| `RERANKER_TOP_K` | Сколько первых кандидатов передать реранкеру | `20`. В предстоящем выпуске COM-6473 для `mongodb/rerank-3` на OpenRouter — `10` |
+| `RERANKER_MODEL` | Явно задаёт модель. Провайдера определяет адрес API реранкера, в том числе отдельный `RERANKER_API_BASE` | На OpenRouter — `mongodb/rerank-3`. У других провайдеров — реранкер из профиля эмбеддингов или `Qwen/Qwen3-Reranker-8B`, если в профиле нет реранкера. Локально — `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` |
+| `RERANKER_TOP_K` | Сколько первых кандидатов передать реранкеру | `10` для `mongodb/rerank-3` на OpenRouter, в остальных случаях — `20` |
 | `EMBEDDING_PROVIDER` | Явный выбор `remote` или `local` | *(авто)* |
 | `EMBEDDING_PROVIDER_AMBIGUITY` | Политика неоднозначной legacy-конфигурации | `error` |
 | `EMBEDDING_MEMORY_BUDGET_MB` | Бюджет памяти локальной embedding-модели | `4096` |
@@ -306,9 +306,9 @@
 | `EMBEDDING_VECTOR_CACHE_PATH` | Путь к SQLite-файлу кэша векторов | `/app/data/embedding_cache.sqlite3` |
 | `ENABLE_RERANKER` | Реранкер (cross-encoder) после слияния маршрутов поиска: `auto` — только облачный `/rerank` API, если задан API (`RERANKER_API_BASE` или `EMBEDDING_API_BASE` с ключом), если API не задан или провайдер не поддерживает `/rerank`, реранкер выключен и локальная модель не загружается; `local` — локальная CPU-модель `LOCAL_RERANKER_MODEL` (образы `latest` и `arm64`), настройки API не учитываются; `true` — API, а без API или без `/rerank` — локальная модель, если не задан отдельный `RERANKER_API_BASE` (совместимость); `false` — выключен. С COM-5806 (вечер 10.12.2026) `auto` больше не включает локальную модель сам | `auto` |
 | `RERANKER_API_BASE` / `RERANKER_API_KEY` | Отдельный адрес и ключ API для `/rerank`; если не заданы, берутся адрес и ключ API эмбеддингов | — |
-| `RERANKER_MODEL` | Модель внешнего `/rerank` API. Явное значение имеет приоритет | `cohere/rerank-v3.5`. В предстоящем выпуске COM-6473 для адреса OpenRouter, включая отдельный `RERANKER_API_BASE`, — `mongodb/rerank-3` |
-| `RERANK_MAX_CANDIDATES` | Общий предел числа кандидатов на один вызов. В предстоящем выпуске COM-6473 модель `mongodb/rerank-3` на OpenRouter получает до `10` кандидатов, если обе настройки окна не заданы | `200` |
-| `POST_MERGE_RERANK_TOP_N` | Сколько первых результатов отобрать для реранкера после слияния. Если задана только эта переменная, в COM-6473 она также задаёт окно `mongodb/rerank-3` на OpenRouter в пределах общего максимума (`200`) | `20` |
+| `RERANKER_MODEL` | Модель внешнего `/rerank` API. Явное значение имеет приоритет | `mongodb/rerank-3` на OpenRouter, в том числе при отдельном `RERANKER_API_BASE`. Для других адресов API — `cohere/rerank-v3.5` |
+| `RERANK_MAX_CANDIDATES` | Общий предел числа кандидатов на один вызов. Модель `mongodb/rerank-3` на OpenRouter получает до `10` кандидатов, если обе настройки окна не заданы | `200` |
+| `POST_MERGE_RERANK_TOP_N` | Сколько первых результатов отобрать для реранкера после слияния. Если задана только эта переменная, она также задаёт окно `mongodb/rerank-3` на OpenRouter в пределах общего максимума (`200`) | `20` |
 | `LOCAL_RERANKER_MODEL` | Локальная модель реранкера при `ENABLE_RERANKER=local` или `true` | `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` |
 | `ENABLE_CODE_SEARCH` | Поиск по BSL-коду | `true` |
 | `ENABLE_BUSINESS_SEARCH` | Семантический поиск по бизнес-описаниям | `true` |
