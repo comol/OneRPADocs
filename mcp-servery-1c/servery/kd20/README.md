@@ -50,14 +50,15 @@ KD20 помогает ИИ писать и дорабатывать правил
   формат — та же выгрузка: модуль менеджера обмена (`CommonModules\<Модуль>`) и пакеты XDTO
   `EnterpriseData_*`.
 - Embeddings, LLM API, платформа 1С и сама «Конвертация данных» не нужны. Для проверок в 1С
-  нужна копия базы с сервером данных — Конструктор MCP-серверов 1С с инструментами
-  `vcexecutecode` (1c-data-mcp); без него четыре инструмента проверок в 1С отвечают отказом.
+  нужен сервер данных базы с инструментом `vcexecutecode` (1c-data-mcp).
+  Для профиля достаточно доступа на чтение. Для проверки с откатом нужна копия базы.
 
 ## Что умеет
 
 | Группа | Инструменты |
 |---|---|
 | Базы и обмены | `set_base`, `describe_bases`, `delete_base`, `base_launch_string`, `check_base_in_1c`, `set_exchange`, `describe_exchanges`, `delete_exchange`, `configure_exchange` |
+| Профиль данных КД 2 (с 0.9.0) | `profile_data_in_1c`, `review_ruleset_profile` |
 | Конфигурации | `load_configuration`, `list_configurations`, `list_metadata`, `describe_object`, `compare_configurations`, `diagnose_upgrade` |
 | Подбор соответствий | `suggest_object_mappings`, `suggest_property_mappings`, `suggest_value_mappings` (ПКЗ перечислений) |
 | Набор правил | `create_ruleset`, `draft_ruleset`, `list_rulesets`, `describe_ruleset`, `set_object_rule`, `delete_object_rule`, `set_object_rules_flags`, `set_property_rule`, `delete_property_rule`, `set_value_map`, `set_export_rule`, `delete_export_rule`, `set_clear_rule`, `set_conversion_handler`, `set_parameter`, `set_algorithm`, `set_query`, `patch_rule`, `bind_configurations`, `draft_correspondent_ruleset` |
@@ -110,6 +111,13 @@ KD20 помогает ИИ писать и дорабатывать правил
   `ОбменЗарплата3Бухгалтерия3` — XML, план `СинхронизацияДанныхЧерезУниверсальныйФормат` —
   универсальный формат с версиями 1.15, 1.11, 1.10, 1.8, 1.3; неверное расположение и
   неподдерживаемая версия формата попали в замечания.
+- **Профиль данных обеих баз (с 0.9.0).** `profile_data_in_1c` сохраняет в KD20 дату
+  проверки и наличие записей по объектам. По запросу считает записи. В `describe_exchanges`
+  этот шаг идёт до подбора. С параметрами `source_profile` и `target_profile` инструменты
+  `suggest_object_mappings` и `draft_ruleset` учитывают заполненность источника и выбирают
+  способ поиска в приёмнике. Для готового макета `review_ruleset_profile` показывает
+  пробелы, кандидатов на отключение и расхождения поиска без изменения правил.
+  [Как снять профили и применить их к правилам](kak-polzovatsya.md#профиль-данных-кд-2).
 - **Импорт без потерь.** Группы правил (папки дерева КД), `Обработки`, варианты поиска, все
   поля, которые пишет КД 2.1, и неизвестные узлы сохраняются. Стиль исходного файла (BOM,
   переводы строк, отступ) повторяется при записи: доработка макета даёт минимальный дифф.
