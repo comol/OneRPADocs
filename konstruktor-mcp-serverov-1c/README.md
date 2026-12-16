@@ -85,11 +85,11 @@
 - **Платформа**: 1С:Предприятие 8.3.20+
 - **Веб-сервер**: Apache 2.4+ или IIS (для HTTP-публикации)
 - **Конфигурация**: Любая конфигурация на управляемых формах
-- **Лицензия**: Лицензионный ключ Конструктора MCP
+- **Лицензия**: Покупателю комплекта [готовых MCP-серверов для 1С](https://vibecoding1c.ru/mcp_server) Конструктор OneMCP входит в комплект без доплаты (`OneMCP.cfe` уже лежит в `MCP_Distr.zip`), отдельно покупать его не нужно. Отдельная покупка на [странице Конструктора](https://vibecoding1c.ru/mcp-constructor-1c) — для тех, кому нужен только он.
 
 ## Ресурсы
 
-- [Страница продукта](https://vibecoding1c.ru/#designer) — описание и приобретение
+- [Страница продукта](https://vibecoding1c.ru/mcp-constructor-1c) — описание и отдельное приобретение (при покупке [комплекта MCP-серверов](https://vibecoding1c.ru/mcp_server) входит без доплаты)
 - [GitHub: mcp_designer_tools](https://github.com/comol/mcp_designer_tools) — инструменты для разработки
 - [Telegram: IT Does Matter](https://t.me/comol_it_does_matter) — сообщество и поддержка
 

@@ -165,6 +165,8 @@ docker exec -w /app 1c_graph_metadata python -c "from embedding_cache import _cl
 смысловой поиск выключен: модель эмбеддингов не задана; как включить — EMBEDDING_MODEL / EMBEDDING_API_BASE
 ```
 
+С выпуска от 15.12.2026 (`a6d4d69`) при отключённой модели `search_code` с явным `search_type="fulltext"` сохраняет это предупреждение в `warnings`, но само отсутствие модели больше не выставляет флаг `degraded`. Если запрошен `hybrid` или `semantic` и сервер переходит на `fulltext`, флаг `degraded` сохраняется.
+
 Чтобы включить внешнюю модель, уберите `EMBEDDING_MODEL=none`, задайте `GRAPH_ONLY=false`, `EMBEDDING_API_BASE`, `EMBEDDING_API_KEY`, `EMBEDDING_MODEL` и пересоздайте контейнер.
 
 ### Шаблонный режим

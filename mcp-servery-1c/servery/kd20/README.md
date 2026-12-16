@@ -32,12 +32,12 @@ KD20 помогает ИИ писать и дорабатывать правил
 
 ## Поставка и требования
 
-- Образ: `comol/1c_conversion_data_mcp`, версия **0.8.0** от 09.12.2026; теги `latest`
+- Образ: `comol/1c_conversion_data_mcp`, версия **0.9.1** от 15.12.2026; теги `latest`
   (Linux/amd64) и `arm64` (Linux/arm64), других тегов на Docker Hub нет.
   Варианта `light` нет: embeddings сервер не использует. При `IMAGE_VARIANT=light` ставится `latest`.
-  Образ — **0.8.0** (80 инструментов), включая `diagnose_upgrade`, `patch_rule`,
+  Образ — **0.9.1** (82 инструмента, включая `profile_data_in_1c` и `review_ruleset_profile` с 0.9.0, а также `diagnose_upgrade`, `patch_rule`,
   `configure_exchange`, `suggest_value_mappings`, `ed_trace`,
-  `ed_pair_validate`, `ed_draft_module`, `ed_patch_extension` и `ed_transfer_kd2`.
+  `ed_pair_validate`, `ed_draft_module`, `ed_patch_extension` и `ed_transfer_kd2`).
 - Ключ в `config.env`: `LICENSE_KEY_KD20`; внутри контейнера — `LICENSE_KEY` или путь к файлу
   ключа в `LICENSE_KEY_FILE`.
 - Порт: **8009**; MCP: `http://127.0.0.1:8009/mcp` (Streamable HTTP); liveness: `/healthz`.
@@ -246,6 +246,8 @@ KD20 помогает ИИ писать и дорабатывать правил
 
 ## Аннотации инструментов и проверка аргументов
 
+С версии `0.9.1` (`a3b38aa`) в аргументах со списком имён одно имя можно передать строкой. Например, у `suggest_object_mappings` значения `"classes": "Catalog"` и `"classes": ["Catalog"]` дают одинаковую выборку (версия `0.9.0` одиночный класс не принимала). Массивы остаются основным форматом, для нескольких классов передавайте массив.
+
 У каждого инструмента есть аннотации MCP, по ним клиент решает, что выполнять без
 подтверждения:
 
@@ -264,7 +266,7 @@ KD20 помогает ИИ писать и дорабатывать правил
 `owner` у `handler_interface`, `section` у `kd20_format_reference`, `level` у `diagnose_upgrade`,
 `target_kind` у `patch_rule`. Неизвестное значение
 отклоняет проверка схемы до запуска инструмента. `serverInfo.version` в ответе `initialize` —
-версия пакета (0.8.0).
+версия пакета (`0.9.1`).
 
 ## Ограничения
 
@@ -323,10 +325,10 @@ docker run -d --name 1c_kd20_mcp --init --restart unless-stopped `
 пути вашей машины.
 
 Проверка: `curl http://127.0.0.1:8009/healthz` возвращает
-`{"service":"kd20-mcp","status":"ok","check":"liveness","ok":true,"version":"0.8.0","licensed":true}`. `Exited (1)` сразу после старта —
+`{"service":"kd20-mcp","status":"ok","check":"liveness","ok":true,"version":"0.9.1","licensed":true}`. `Exited (1)` сразу после старта —
 неподходящий ключ (`docker logs 1c_kd20_mcp` покажет `Invalid LICENSE_KEY`).
 
-Подключение клиента (ключ в `mcp.json` не пишется), клиент образа 0.8.0 видит 80 инструментов (меньше, если часть отключена `KD20_DISABLE_TOOLS`):
+Подключение клиента (ключ в `mcp.json` не пишется), клиент образа `0.9.1` видит 82 инструмента (меньше, если часть отключена `KD20_DISABLE_TOOLS`):
 
 ```json
 {"mcpServers":{"1c-kd20":{"url":"http://127.0.0.1:8009/mcp"}}}
