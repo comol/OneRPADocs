@@ -39,7 +39,7 @@
 | `/check-edt` | Подключение к EDT-MCP текущей рабочей копии: версия EDT и список проектов. Только в пресетах 1С |
 | `/models1c` | Провайдеры и модели без секретов |
 
-Тексты `/installmcp`, `/install-cognee`, `/install-openviking`, `/install-edt-mcp`, `/install-agent-browser`, `/install-agent-desktop` и `/install-officecli` передают процедуру текущему чату. Установка идёт с обычными подтверждениями и сама сервер не поднимает. `/install-officecli status` только проверяет, есть ли OfficeCLI: без загрузки и без записи настроек.
+Тексты `/installmcp`, `/updatemcp`, `/install-cognee`, `/install-openviking`, `/install-edt-mcp`, `/install-agent-browser`, `/install-agent-desktop` и `/install-officecli` передают процедуру текущему чату. Установка идёт с обычными подтверждениями и сама сервер не поднимает. Команды `/installmcp` и `/updatemcp` автоматически ищут `MCP_Distr*.zip` в доступных группах комплектов и тарифов личного кабинета (VibeCoder Pro-Full Stack, бандл MCP + Harness, All inclusive и др.) при отсутствии отдельной группы MCP, а также поддерживают уже скачанный вручную `.zip` или распакованную папку без входа в личный кабинет. `/install-officecli status` только проверяет, есть ли OfficeCLI: без загрузки и без записи настроек.
 
 ## OpenSpec и знания поведения
 
