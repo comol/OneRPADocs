@@ -4,11 +4,11 @@
 
 RuMask скрывает персональные данные в запросах к ИИ-модели. Модель получает метки вида `[EMAIL_1]` вместо настоящих значений. В Codex CLI при входе через ChatGPT в ответе сразу стоят исходные значения, в остальных клиентах остаются метки.
 
-**[Быстрый запуск в Windows](#bystryi-zapusk-v-windows)** · [Задание для ИИ-помощника](#zadanie-dlya-ii-pomoshchnika) · [Что скрывать](#chto-skryvat-profil-panel-i-zhurnal) · [LiteLLM, Presidio, Linux](#vyberite-sposob-podklyucheniya) · [Обновление](#obnovlenie-i-vozvrat) · [Поддержка](#obrashchenie-v-podderzhku)
+**[Быстрый запуск в Windows](#bystryi-zapusk-v-windows)** · [Задание для ИИ-помощника](#zadanie-dlya-ii-pomoshnika) · [Что скрывать](#chto-skryvat-profil-panel-i-zhurnal) · [LiteLLM, Presidio, Linux](#vyberite-sposob-podklyucheniya) · [Обновление](#obnovlenie-i-vozvrat) · [Поддержка](#obrashenie-v-podderzhku)
 
 ## Быстрый запуск в Windows
 
-После настройки Codex CLI, Claude Code и Gemini CLI запускаются через RuMask короткой командой, например `rumask codex`. Настройку можно поручить ИИ-агенту: дайте ему этот файл и [готовое задание](#zadanie-dlya-ii-pomoshchnika).
+После настройки Codex CLI, Claude Code и Gemini CLI запускаются через RuMask короткой командой, например `rumask codex`. Настройку можно поручить ИИ-агенту: дайте ему этот файл и [готовое задание](#zadanie-dlya-ii-pomoshnika).
 
 Понадобятся:
 
