@@ -32,7 +32,7 @@
 | `/rules1c` | `status`, `plan`, `route <задача>`, развёртывание правил |
 | `/lifecycle doctor` | Самопроверка. Алиас `/doctor` |
 | `/doctor1c` | Самопроверка 1С-проекта и окружения DSH: модель и ключ, сеть, Docker, MCP, память, навыки. `--json` — отчёт в JSON, `--no-ping` — без сетевых проб. Та же проверка — кнопка «Проверить окружение» в «Настройки → Поддержка» |
-| `/lifecycle updates` | Проверка обновлений правил и MCP. `apply rules` применяет правила |
+| `/lifecycle updates` | Проверка и обновление правил и MCP: `status`, `off`, `on`, `apply rules`, `apply mcp` (Windows `20261226-084155`+; для ручного обновления локальных Compose-служб также `/updatemcp`) |
 | `/lifecycle support` | Канал поддержки из меню жизненного цикла |
 | `/installtools` | `status`, `menu`, план установки MCP и соседних инструментов |
 | `/onec-check-mcp`, `/checkmcp` | Разбор отказа MCP |
