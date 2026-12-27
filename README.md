@@ -25,3 +25,7 @@ E-mail: info@onerpa.ru\
 {% content-ref url="pi-dsh-1c/" %}
 [pi-dsh-1c](pi-dsh-1c/)
 {% endcontent-ref %}
+
+{% content-ref url="rumask/" %}
+[rumask](rumask/)
+{% endcontent-ref %}

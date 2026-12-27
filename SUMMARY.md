@@ -301,3 +301,4 @@
     * [Архитектура 1С](pi-dsh-1c/dsh/architecture-1c.md)
     * [Вкладка правой панели из внешнего плагина](pi-dsh-1c/dsh/vkladka-pravoi-paneli.md)
     * [Ограничения](pi-dsh-1c/dsh/ogranicheniya.md)
+* [RuMask](rumask/README.md)
