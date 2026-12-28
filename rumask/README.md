@@ -6,7 +6,7 @@ RuMask скрывает персональные данные в запроса�
 
 ## Быстрый запуск в Windows
 
-После настройки Codex CLI, Claude Code, Gemini CLI, Grok CLI, Antigravity CLI и Cursor CLI (`rumask cursor-agent`) запускаются через RuMask короткой командой, например `rumask codex`. Настройку можно поручить ИИ-агенту: дайте ему этот файл и [готовое задание](#zadanie-dlya-ii-pomoshnika).
+После настройки `rumask` без параметров в терминале или двойным щелчком по `rumask.exe` открывает графическое меню установленных ИИ-агентов. Любого поддерживаемого агента можно запустить из меню или короткой командой в терминале, например `rumask codex`, `rumask codex-app`, `rumask claude`, `rumask claude-app`, `rumask gemini`, `rumask grok`, `rumask agy`, `rumask antigravity`, `rumask opencode`, `rumask opencode-app`, `rumask cursor-agent`. Настройку можно поручить ИИ-агенту: дайте ему этот файл и [готовое задание](#zadanie-dlya-ii-pomoshnika).
 
 Понадобятся:
 
@@ -88,7 +88,7 @@ docker @px port ru-pii-proxy 8080
 rumask check
 ```
 
-Первая команда покажет `rumask.exe` в папке `AppData\Local\Programs\RuMask`, вторая — адрес прокси и включённые маршруты. В cmd путь показывает `where rumask`. `rumask list` покажет, какие агенты найдены.
+Первая команда покажет `rumask.exe` в папке `AppData\Local\Programs\RuMask`, вторая — адрес прокси и включённые маршруты. В cmd путь показывает `where rumask`. `rumask list` покажет, какие агенты найдены, а `rumask` без параметров (или двойной щелчок по `rumask.exe`) откроет графическое меню со списком найденных программ.
 
 **Команда `rumask` не найдена.** Новый PATH видят только новые окна: закройте все окна терминала и редактор кода и откройте снова. Если не помогло, повторите `setup` из папки комплекта, он вернёт запись в PATH.
 
@@ -102,7 +102,15 @@ Remove-Item -Recurse -LiteralPath "$env:LOCALAPPDATA\Programs\RuMask"
 
 ### 5. Запустите агента
 
-В папке проекта введите одну команду:
+Откройте графическое меню, выполнив в папке проекта `rumask` без параметров (или сделав двойной щелчок по `rumask.exe`):
+
+```powershell
+rumask
+```
+
+Меню находит известные RuMask программы в PATH, списке установленных программ Windows, Microsoft Store и обычных папках (копии в WSL и портативные копии вне PATH не видны). Для каждой программы сразу показано, готова ли она к запуску, не проверен ли чат (кнопка белая с рамкой) или что мешает запуску (например, остановленный прокси, не настроенный шлюз Claude Desktop или уже открытое обычное окно OpenCode). В меню можно выбрать папку проекта, отметить «Оставить в ответе метки вместо исходных данных» (`--keep-labels`) и обновить список клавишей `F5`. В скриптах и при перенаправленном выводе `rumask` без параметров по-прежнему печатает справку и не открывает окно.
+
+Из терминала агента можно запустить и сразу короткой командой в папке проекта:
 
 ```powershell
 rumask codex
@@ -115,21 +123,26 @@ RuMask: маскировка и демаскировка включены
 Адрес: http://127.0.0.1:8080/codex
 ```
 
-| Команда | Агент | Модель получает | В ответе | Проверенная версия |
+| Команда | Агент | Модель получает | В ответе | Проверенная версия и способ |
 |---|---|---|---|---|
-| `rumask codex` | Codex CLI, вход через ChatGPT | метки | исходные значения | 0.180.0 |
-| `rumask codex` | Codex CLI, вход по ключу API | метки | исходные значения | 0.180.0 |
-| `rumask claude` | Claude Code, вход по подписке или по ключу API | метки | исходные значения | 2.1.358 |
-| `rumask gemini` | Gemini CLI, ключ Gemini API или корпоративный вход Google | метки | исходные значения | 0.74.1 |
+| `rumask codex` | Codex CLI, вход через ChatGPT или по ключу API | метки | исходные значения | 0.180.0 (живая модель ChatGPT; локальный приёмник) |
+| `rumask codex-app [папка]` | Codex App (ChatGPT для Windows из Microsoft Store): работает режим **Work (Codex)**, режим **Chat** блокируется | метки | исходные значения | 26.1218.5643.0 / 26.1218.6710.0 (живая модель в Work, Chat отклоняется) |
+| `rumask claude` | Claude Code, вход по подписке или по ключу API | метки | исходные значения | 2.1.358 (живая модель Claude; локальный приёмник) |
+| `rumask claude-app` | Claude Desktop для Windows, **только режим шлюза** (`/anthropic`, `--config` + Import configuration, ключ API или доступ к шлюзу; вход `claude.ai` не поддерживается) | метки | исходные значения (или метки с `--config --keep-labels`) | 6.28899.6 (живое окно + локальный приёмник) |
+| `rumask gemini` | Gemini CLI, ключ Gemini API или корпоративный вход Google | метки | исходные значения | 0.74.1 (локальный приёмник) |
 | `rumask grok` | Grok CLI, обычный вход или ключ xAI | метки | исходные значения | 1.0.116 (локальный приёмник) |
-| `rumask agy` | Antigravity CLI, вход Google или ключ Gemini API | метки | исходные значения | 1.6.4 (локальный приёмник) |
-| `rumask cursor-agent` | Cursor CLI (локальный перехват + `/cursor/mask`, `/cursor/unmask`) | метки | исходные значения | 2026.12.23-045d656 |
+| `rumask agy` | Antigravity CLI, вход Google (`/code-assist-daily`, прокси 1.11.0+) или ключ Gemini API (`/gemini`) | метки | исходные значения | 1.6.4 (живая модель Google) |
+| `rumask antigravity` | Приложение Antigravity, вход Google (`/code-assist-daily`, отдельный профиль `%LOCALAPPDATA%\RuMask\antigravity`, папку проекта выбрать в окне) | метки | исходные значения | 2.34.0 (живая модель Google) |
+| `rumask opencode` | OpenCode CLI (OpenAI/ChatGPT, Anthropic, Google, xAI) | метки | исходные значения | 1.19.6 (настоящий клиент + локальный приёмник) |
+| `rumask opencode-app` | OpenCode для рабочего стола (обычное окно должно быть закрыто, папку выбрать в окне) | метки | исходные значения | 1.19.5 (живое окно + локальный приёмник) |
+| `rumask cursor-agent` | Cursor CLI (локальный перехват + `/cursor/mask`, `/cursor/unmask`) | метки | исходные значения | 2026.12.23-045d656 (живая модель) |
+| `rumask cursor` | Окно редактора Cursor (локальный перехват, отдельный профиль `%LOCALAPPDATA%\RuMask\cursor`) | **чат в окне не проверялся** | **чат в окне не проверялся** | 3.33.7 (проверены запуск и изоляция окна; чат не проверен — используйте `rumask cursor-agent`) |
 
-После имени агента можно писать его обычные параметры, например `rumask codex resume --last` или `rumask claude -p 'текст'`. Вход и подписка остаются прежними. Все команды проверили с вымышленным входом и локальным приёмником вместо моделей, `rumask codex` — ещё и с настоящей подпиской ChatGPT, `rumask claude` — с подпиской Claude. Gemini CLI при запуске стирает экран, поэтому `rumask gemini` показывает режим и адрес и ждёт Enter.
+После имени CLI-агента можно писать его обычные параметры, например `rumask codex resume --last` или `rumask claude -p 'текст'`. Вход и подписка для поддерживаемых режимов остаются прежними. Gemini CLI, Grok CLI и Antigravity CLI при интерактивном запуске стирают экран, поэтому `rumask gemini`, `rumask grok` и `rumask agy` сначала показывают режим и адрес и ждут Enter.
 
-Для окон редакторов есть команды `rumask cursor` и `rumask antigravity` (локальный перехват и отдельный профиль `%LOCALAPPDATA%\RuMask\cursor` / `antigravity`), но живой чат в окнах редакторов не проверялся — не используйте их без собственной проверки на вымышленном тексте.
+Для окна редактора Cursor (`rumask cursor`) в изолированном профиле нужен отдельный вход, живой чат в окне не проверялся — не вводите туда реальные данные и используйте проверенный `rumask cursor-agent`. Для Claude Desktop (`rumask claude-app`) настройте шлюз один раз командой `rumask claude-app --config` и импортом конфигурации в окне приложения (подробно: `rumask claude-app --help`); вход и подписка `claude.ai` не поддерживаются. Для Codex App (`rumask codex-app`) закрытие по `Ctrl+C`, `Ctrl+Break` или закрытию окна терминала RuMask завершает окно приложения и все его дочерние процессы.
 
-Обычные `codex`, `claude`, `gemini`, `grok`, `agy`, `agent` и `cursor` работают как раньше, **мимо RuMask**. Для рабочих данных запускайте агента только через `rumask`.
+Обычные `codex`, `claude`, `gemini`, `grok`, `agy`, `opencode`, `agent` и `cursor`, а также запуск Codex App, OpenCode Desktop, Antigravity и не настроенного на шлюз Claude Desktop напрямую с ярлыка работают как раньше, **мимо RuMask**. Для рабочих данных запускайте агента только через `rumask` (или через его меню).
 
 ### 6. Убедитесь, что данные скрыты
 
@@ -203,7 +216,10 @@ docker @px stop ru-pii-proxy
 ### Ограничения коротких команд
 
 - Через RuMask идут запросы к модели. Вход, обновления, телеметрия, плагины и MCP-серверы агент вызывает напрямую.
-- **Cursor CLI** запускается командой `rumask cursor-agent` через локальный перехват до серверов Cursor и диалоговые адреса прокси `/cursor/mask`, `/cursor/unmask` (после перезапуска прокси старый диалог отклоняется с предложением начать новый). В версии 1.11.0 запросы `/cursor/mask` не отображаются в «Живом журнале» панели и `RUMASK_DEBUG` — отсутствие строки не доказывает обход RuMask, способ проверки см. в [шаге 6](#id-6.-ubedites-chto-dannye-skryty). Команды окон редакторов `rumask cursor` и `rumask antigravity` используют тот же локальный перехват и отдельный профиль, но чат в окнах редакторов вживую не проверялся — до собственной проверки на вымышленных данных их использовать нельзя. Обычное подключение Cursor по ключу (BYOK / Override Base URL) по-прежнему отправляет текст сначала на серверы Cursor и не защищает данные. **DSH** через `rumask` не запускается: для локальной защиты в нём встроен RuMask Lite (`/pii status`), а для подключения отдельного прокси RuMask — встроенный плагин `dsh-rumask` (в DSH со сборки `20261225-082955`, по умолчанию выключен; не включайте одновременно с RuMask Lite).
+- **Cursor CLI** (`rumask cursor-agent`) и **окно Cursor** (`rumask cursor`) работают через локальный перехват до серверов Cursor и диалоговые адреса прокси `/cursor/mask`, `/cursor/unmask` (после перезапуска прокси старый диалог отклоняется с предложением начать новый). В локальном перехвате аргументы внешних инструментов (`mcp_args`, ресурсы MCP, `fetch`/`web_fetch`, `web_search`/`x_search` и их потоковые дельты) не размаскировываются, поэтому во внешние инструменты уходят метки. Живой чат в окне Cursor (`rumask cursor`) не проверялся — до собственной проверки на вымышленных данных используйте проверенный `rumask cursor-agent`. Обычное подключение Cursor по ключу (BYOK / Override Base URL) по-прежнему отправляет текст сначала на серверы Cursor и не защищает данные.
+- **Antigravity CLI** (`rumask agy`) и **приложение Antigravity** (`rumask antigravity`) используют для входа Google маршрут `/code-assist-daily` (нужен прокси RuMask 1.11.0+); прямой обход `cloudcode-pa.googleapis.com` и `generativelanguage.googleapis.com` закрыт. В окне `rumask antigravity` папку проекта выберите в самом окне.
+- **Codex App** (`rumask codex-app`) открывается в отдельном профиле `%LOCALAPPDATA%\RuMask\codex-app` и поддерживает режим **Work (Codex)**; при выборе **Chat** отправка блокируется локальным перехватом. **Claude Desktop** (`rumask claude-app`) работает только в штатном режиме шлюза (`/anthropic`, нужна настройка через `rumask claude-app --config` и Import configuration, а также ключ API или доступ к шлюзу; вход и подписка `claude.ai` не поддерживаются; настройка шлюза постоянна в профиле приложения). **OpenCode** (`rumask opencode` и `rumask opencode-app`) поддерживает OpenAI/ChatGPT, Anthropic, Google и xAI (проверено на тестовом приёмнике вместо живых моделей); перед запуском `rumask opencode-app` обычное окно OpenCode нужно закрыть, а папку проекта выбрать в самом окне.
+- **DSH** через `rumask` не запускается: для локальной защиты в нём встроен RuMask Lite (`/pii status`), а для подключения отдельного прокси RuMask — встроенный плагин `dsh-rumask` (в DSH со сборки `20261225-082955`, по умолчанию выключен; не включайте одновременно с RuMask Lite).
 - Если Codex подключён к прокси встроенным провайдером OpenAI (`OPENAI_BASE_URL`), а не через `rumask codex`, автоматическое удалённое сжатие истории (`compaction_trigger`) отклоняется прокси с HTTP 400 (неизвестный тип части сообщения не проверяется на ПДн). Используйте `rumask codex`.
 - Сессию, начатую обычным `codex`, продолжить через `rumask codex resume` нельзя. Создайте копию: `rumask codex fork ID`. Она уйдёт через RuMask вместе с прежним текстом.
 - Облачные и фоновые режимы (`--oss`, `--remote`, `--cloud` у Codex, `--cloud`, `--bg`, `agents` у Claude Code, Vertex AI у Gemini CLI) команда не запускает: они обошли бы прокси.
@@ -258,8 +274,17 @@ docker @px stop ru-pii-proxy
    (Get-Command rumask).Source и rumask check. Если setup ответил
    Access is denied или rumask не найден, действуй по шагу 4
    INSTALL.md, не меняй права и PATH вручную и не создавай алиас.
-   Дальше в папке проекта я ввожу rumask codex, rumask claude,
-   rumask gemini, rumask grok, rumask agy или rumask cursor-agent. Окна редакторов (rumask cursor, rumask antigravity) вживую на чате не проверялись — сам их не включай без проверки. Файлы настроек агентов не меняй. Обычные codex, claude, gemini, grok, agy, agent и cursor идут мимо RuMask.
+   Дальше я могу открыть графическое меню командой rumask без параметров
+   (или двойным щелчком по rumask.exe) либо запускать агента командой:
+   rumask codex, rumask codex-app, rumask claude, rumask claude-app
+   (только в режиме шлюза через --config и Import configuration, вход
+   claude.ai не поддерживается), rumask gemini, rumask grok, rumask agy,
+   rumask antigravity (вход Google /code-assist-daily, прокси 1.11.0+),
+   rumask opencode, rumask opencode-app (обычное окно OpenCode закрыть)
+   или rumask cursor-agent. Окно редактора Cursor (rumask cursor) вживую
+   на чате не проверялось — сам его не включай без проверки. Файлы
+   настроек агентов не меняй. Обычные codex, claude, gemini, grok, agy,
+   opencode, agent, cursor и прямые ярлыки приложений идут мимо RuMask.
    Маскировка запроса и возврат значений в ответ уже включены,
    параметры к команде не добавляй. Если я попрошу оставить в ответе
    метки, добавь --keep-labels, например rumask claude --keep-labels.
@@ -722,7 +747,7 @@ Invoke-RestMethod -Method Post -Uri $url -ContentType 'application/json' -Body $
 
 Сначала выясните, откуда клиент отправляет запрос. На компьютере с прокси используйте адрес из [быстрого запуска](#id-2.-vpishite-klyuch-i-zapustite-proksi), например `http://127.0.0.1:8080`. Для приложения в той же закрытой сети Docker адрес обычно `http://ru-pii-proxy:8080`. В контейнере `127.0.0.1` указывает на сам контейнер. Для WSL или удалённого клиента проверьте доступность адреса из его среды. Для [корпоративного шлюза](#dns-i-korporativnyi-adres) возьмите URL у администратора.
 
-В таблицах приведены пути для штатной конфигурации RuMask 1.13.0 (файл `VERSION` в архиве комплекта). Прибавьте путь к адресу прокси. Например, приложение с базовым URL `http://127.0.0.1:8080/openai/v1` добавит `/chat/completions` само. Если нужен полный URL, укажите весь путь один раз.
+В таблицах приведены пути для штатной конфигурации RuMask 1.14.0 (файл `VERSION` в архиве комплекта). Прибавьте путь к адресу прокси. Например, приложение с базовым URL `http://127.0.0.1:8080/openai/v1` добавит `/chat/completions` само. Если нужен полный URL, укажите весь путь один раз.
 
 У своей установки сверьте версию в `VERSION` и тег образа в `docker @px images`. В штатном контейнере список находится в `/app/proxy/routes.yaml`. Его можно скопировать из каталога комплекта командой `docker @px cp ru-pii-proxy:/app/proxy/routes.yaml ./routes-check.yaml`, если это имя свободно. Здесь и ниже `$px` задан на [шаге 2](#id-2.-vpishite-klyuch-i-zapustite-proksi), в Bash вместо `docker @px` пишите `px`. При собственном `RU_PII_ROUTES_FILE` уточните действующие правила у администратора. Сравните `upstream`, `enabled` и `allowed_paths`, прежде чем доверить шлюзу данные входа.
 
@@ -736,6 +761,7 @@ Invoke-RestMethod -Method Post -Uri $url -ContentType 'application/json' -Body $
 | Gemini API, ключ Google | `/gemini` | `/gemini/v1beta/models/{model}:generateContent` или `/gemini/v1beta/models/{model}:streamGenerateContent` |
 | Gemini через OpenAI-совместимый API, ключ Google | `/gemini/v1beta/openai` | `/gemini/v1beta/openai/chat/completions` |
 | Gemini Code Assist, корпоративный вход | `/code-assist` | `/code-assist/v1internal:generateContent`, `/code-assist/v1internal:streamGenerateContent`, `/code-assist/v1internal:countTokens` и `/code-assist/v1internal:loadCodeAssist` |
+| Antigravity (CLI и приложение), вход Google | `/code-assist-daily` | `/code-assist-daily/v1internal:generateContent`, `/code-assist-daily/v1internal:streamGenerateContent`, `/code-assist-daily/v1internal:countTokens`, `/code-assist-daily/v1internal:loadCodeAssist` и служебные `fetchAvailableModels`, `fetchUserInfo`, `fetchAdminControls` |
 | YandexGPT, совместимый API | `/yandex/v1` | `/yandex/v1/chat/completions` |
 | YandexGPT, нативный API | `/yandex-native` | `/yandex-native/foundationModels/v1/completion` |
 | GigaChat, токен доступа | `/gigachat/api/v1` | `/gigachat/api/v1/chat/completions` |
@@ -804,7 +830,7 @@ Invoke-RestMethod -Method Post -Uri $url -ContentType 'application/json' -Body $
 
 #### Когда подключение не подходит
 
-**Cursor (обычное подключение по ключу BYOK и окна редактора).** Для **Cursor CLI** в Windows используйте `rumask cursor-agent` (локальный перехват до серверов Cursor и диалоговый прокси `/cursor/mask`, `/cursor/unmask`; режим «Код 1С» для Cursor не поддерживается). Для окон редакторов `rumask cursor` и `rumask antigravity` живой чат не проверялся — не используйте их без проверки на вымышленных данных. В режиме собственного ключа (BYOK) поле Override OpenAI Base URL в настройках моделей влияет на адрес провайдера. По [разъяснению поддержки Cursor](https://forum.cursor.com/t/connecting-local-ai-server-to-cursor-does-not-work/152940) запрос сначала проходит через серверы Cursor. Оттуда `127.0.0.1` не ведёт на ваш ПК. Даже доступный извне шлюз получит текст уже после Cursor. Локальное маскирование до первой отправки таким способом не поддерживается. Для режима подписки прямой путь к RuMask не подтверждён. [Поддержка Cursor также описывает](https://forum.cursor.com/t/anthropic-byok-still-unusable-while-override-openai-base-url-is-set-one-global-toggle-breaks-claude-byok-windows-3-27-22/177380) случай, когда общий переключатель перенаправлял и запросы с ключом Anthropic. Не отправляйте пробу и не открывайте порт наружу. Если меняли Override, восстановите прежние URL и положение переключателя. Для локального подключения рассмотрите Cline или Continue с прямым запросом к провайдеру.
+**Cursor (обычное подключение по ключу BYOK и окно редактора).** Для **Cursor CLI** в Windows используйте `rumask cursor-agent` (локальный перехват до серверов Cursor и диалоговый прокси `/cursor/mask`, `/cursor/unmask`; внешние MCP, fetch и поиск получают метки; режим «Код 1С» для Cursor не поддерживается). Для окна редактора `rumask cursor` живой чат не проверялся — не используйте его без проверки на вымышленных данных (для Antigravity окно `rumask antigravity` проверено на живой модели Google через `/code-assist-daily`). В режиме собственного ключа (BYOK) поле Override OpenAI Base URL в настройках моделей влияет на адрес провайдера. По [разъяснению поддержки Cursor](https://forum.cursor.com/t/connecting-local-ai-server-to-cursor-does-not-work/152940) запрос сначала проходит через серверы Cursor. Оттуда `127.0.0.1` не ведёт на ваш ПК. Даже доступный извне шлюз получит текст уже после Cursor. Локальное маскирование до первой отправки таким способом не поддерживается. Для режима подписки прямой путь к RuMask не подтверждён. [Поддержка Cursor также описывает](https://forum.cursor.com/t/anthropic-byok-still-unusable-while-override-openai-base-url-is-set-one-global-toggle-breaks-claude-byok-windows-3-27-22/177380) случай, когда общий переключатель перенаправлял и запросы с ключом Anthropic. Не отправляйте пробу и не открывайте порт наружу. Если меняли Override, восстановите прежние URL и положение переключателя. Для локального подключения рассмотрите Cline или Continue с прямым запросом к провайдеру.
 
 **Любой другой клиент.** Узнайте в справке установленной версии, можно ли задать адрес именно при текущем входе и откуда отправляется запрос. Сопоставьте провайдера, метод и путь с таблицей. Например, для локального клиента с ключом OpenAI и методом Responses задайте `/openai/v1` в Base URL или `/openai/v1/responses` в поле полного URL. Проверьте путь и маску на имитаторе, затем верните прежний адрес.
 
@@ -839,6 +865,8 @@ curl -fsS http://127.0.0.1:8080/v1/mask -H "Authorization: Bearer $api_key" \
 **С версии 1.7.1 код 1С с паролем в вызове отклоняется.** Пароль строкой в `Новый HTTPСоединение(...)`, `Новый FTPСоединение(...)` и `Новый WSОпределения(...)` раньше уходил модели, теперь запрос с ним получает HTTP 400. Уберите пароль из кода и начните новый диалог, если он уже попал в историю. Чтобы вместо отказа пароль заменялся меткой, задайте `SECRET: mask` в `entities` и рядом явно укажите свой профиль, например `profiles: [personal]`. Одни `entities` без `profiles` включают прежний состав `legacy`.
 
 **С версии 1.10.0 LiteLLM возвращает в ответ телефон, почту, ИНН, СНИЛС, ОГРН, расчётный счёт и БИК.** Так настроены новые `guardrails.yaml` и встроенный файл образа. Со своим прежним файлом поведение не меняется. Чтобы оставить метки, задайте `enabled: false` в `rumask.reversible`. ФИО, вызовы инструментов и MCP остаются с метками.
+
+**С версии 1.14.0 (`rumask.exe` 0.8.0) в Windows доступно графическое меню и запуск настольных приложений.** Команда `rumask` без параметров (или двойной щелчок по `rumask.exe`) открывает меню установленных ИИ-агентов. Добавлены `rumask codex-app` (режим Work; Chat блокируется), `rumask claude-app` (только режим шлюза `/anthropic`), `rumask opencode` и `rumask opencode-app`, а для входа Google в `rumask agy` и `rumask antigravity` нужен прокси 1.11.0+ с маршрутом `/code-assist-daily`. После обновления комплекта повторите `.\windows\rumask.exe setup`.
 
 **Перед возвратом на прежнюю версию нажмите на панели «Вернуть исходные».** Версия 1.10.0 и более ранние не прочитают файл настроек, в котором есть списки [«Код 1С»](#kod-1s), а версии до 1.10.0 — и файл со своими правилами панели. Прокси с таким файлом не запустится. Раздел `code_names` из своего `routes.yaml` тоже уберите.
 
